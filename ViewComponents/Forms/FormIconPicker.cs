@@ -45,9 +45,3 @@ public sealed class FormIconPicker : FormFieldViewComponentBase
         return FieldView(field, viewModel);
     }
 }
-
-public sealed class IconPickerViewModel
-{
-    public FormFieldContext Field { get; set; } = null!;
-    public Dictionary<string, string> Options { get; set; } = new();
-}

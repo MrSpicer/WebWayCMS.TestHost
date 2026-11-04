@@ -6,6 +6,8 @@ import { defineConfig, devices } from '@playwright/test';
  * database (`./scripts/TearDownIntegrationhost.sh -v && ./scripts/StartIntegrationHost.sh`).
  * Every test is read-only except the `*.write.spec.ts` files, which run in the `writes` project after
  * all read-only tests and sweep what they create, so the suite can be re-run against the same stack.
+ * `account.write.spec.ts` reads the account emails from the stack's smtp4dev mail catcher
+ * (`SMTP4DEV_URL`, default http://localhost:45852).
  */
 export default defineConfig({
   testDir: './tests',

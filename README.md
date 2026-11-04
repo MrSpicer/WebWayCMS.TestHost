@@ -33,6 +33,16 @@ libraries after cloning (and after changing CMS source) before building or runni
 Runs `dotnet watch run` against the integration host with `ASPNETCORE_ENVIRONMENT=Development`, so
 C# and Razor changes are picked up without a manual rebuild.
 
+## Email
+
+The compose stack runs [smtp4dev](https://github.com/rnwood/smtp4dev) (`rnwood/smtp4dev:3.15.0`), a
+mail catcher: every email the CMS sends (account confirmation, resend, password reset) is captured and
+nothing is delivered. Browse it at **`http://localhost:45852`** (web UI; its REST API under `/api` is
+what the Playwright account spec uses). The `web` service points the CMS's `Smtp:*` settings at it
+(`smtp4dev:25`, no TLS, from `noreply@integration-host.test`); `appsettings.json` points a host run
+outside Docker at the published SMTP port `localhost:45853`. Messages live in memory and reset with the
+stack.
+
 ## Seeded fixtures
 
 A fresh `./scripts/StartIntegrationHost.sh` boot seeds the whole test site automatically through the
@@ -322,13 +332,36 @@ zones and widget routes, the navbar and global footer zone, media serving, secur
 Expected content strings are read from the seed files themselves (`e2e/support/seed.ts`); expected
 orders and counts are literals in the specs.
 
-The suite assumes a **freshly seeded database**. Every spec is read-only except
-`tests/relations.write.spec.ts`, which runs in its own `writes` project only after all read-only specs
-passed: the reference modal round trip (New Article List from the Article form), an Explicit route added
+The suite assumes a **freshly seeded database**. Every spec is read-only except the `*.write.spec.ts`
+files, which run in their own `writes` project only after all read-only specs passed.
+`tests/relations.write.spec.ts` covers the reference modal round trip (New Article List from the Article form), an Explicit route added
 through the routes modal, a parent rename rewriting a live child's URL, a page move with the Parent Page
 picker, the move-under-own-child refusal, and a two-level subtree delete with its confirm count. Everything
 it creates is titled `E2E …` and swept before and after, so the suite can be re-run against the same
-stack:
+stack.
+
+`tests/account.write.spec.ts` covers the account email flows against the stack's smtp4dev mail catcher
+(see [Email](#email)): register → confirm by email → log in, an unconfirmed account refused at login,
+Resend email confirmation sending a second working link, and Forgot password → reset link → log in with
+the new password. Each test registers a fresh `e2e-…@example.test` address (users are left in the
+database) and reads only its own mail.
+
+`tests/users.write.spec.ts` drives user management through the CMS-seeded `/wadmin/users` (Users widget) and
+`/wadmin/roles` (User Roles widget) pages as the seeded admin:
+- both navbar links and the seeded roles
+- invite → accept (smtp4dev) → sign in
+- role / status filters and paging
+- profile, phone and email-change edits (both emails, confirm before sign-in)
+- role assignment, Admin grant password re-entry, custom role create / rename / delete
+- admin-sent password reset
+- default User role on self-registration, resend / manual confirm
+- lock / unlock, sign out everywhere
+- soft delete → restore → purge
+- the self safeguards
+- the not-found notice, and the page refusing non-Admins
+
+Its users are named `a-e2e-<reverse timestamp>-…@example.test`, so the newest run's users sort first in the
+list (25 per page) however many runs the stack has seen.
 
 ```bash
 ./scripts/TearDownIntegrationhost.sh -v    # from the CMS repo root
@@ -343,8 +376,10 @@ npm test                                   # or: npm run test:ui, npm run report
 |---|---|---|
 | `BASE_URL` | `http://localhost:45847` | The stack under test |
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` | the `docker-compose.yml` values | The seeded admin used by `admin.spec.ts` |
+| `SMTP4DEV_URL` | `http://localhost:45852` | The smtp4dev REST API the account spec reads mail from |
 
-The admin logs in once per run (`tests/auth.setup.ts`) and the session is reused from `e2e/.auth/`:
-the Identity endpoints allow only 5 requests per minute per client IP. `e2e/**` is excluded from the
+The admin logs in once per run (`tests/auth.setup.ts`) and the session is reused from `e2e/.auth/`.
+The CMS limits the Identity endpoints to 5 requests per minute per client IP and endpoint family by
+default; this stack raises it to 100 (`AuthRateLimiting__PermitLimit`) so the account spec's logins fit. `e2e/**` is excluded from the
 host's build (`DefaultItemExcludes`); the CMS repo-root `.dockerignore` only ignores a root
 `node_modules/`, so `e2e/node_modules` is sent in the docker build context (harmless, just slower).

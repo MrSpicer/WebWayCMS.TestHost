@@ -1,4 +1,4 @@
-# Self-contained compose stack for the Integration-Host example (web + postgres).
+# Self-contained compose stack for the Integration-Host example (web + postgres + smtp4dev).
 # This is a throwaway test stack, so all values are hardcoded. The only value taken
 # from the environment is CKEDITOR_LICENSE_KEY (a real licensed key that must not be
 # committed); it defaults to empty, in which case CKEditor runs unlicensed.
@@ -22,9 +22,20 @@ services:
       Mcp__SeedTokens__0__UserEmail: admin@example.com
       Mcp__SeedTokens__0__Name: Integration host
       Mcp__SeedTokens__0__Token: "9d7437edbe9cd29b4b71f53a51b66378bc3b1808355a7e47"
+      # Account emails (confirm, resend, password reset) go to the smtp4dev mail catcher, where the
+      # Playwright account specs read them through its REST API.
+      Smtp__Host: smtp4dev
+      Smtp__Port: "25"
+      Smtp__EnableSsl: "false"
+      Smtp__FromAddress: noreply@integration-host.test
+      Smtp__FromName: WebWayCMS TestHost
+      # The e2e suite drives several account flows from one IP; the CMS default is 5 per minute.
+      AuthRateLimiting__PermitLimit: "100"
     depends_on:
       db:
         condition: service_healthy
+      smtp4dev:
+        condition: service_started
     restart: unless-stopped
 
   db:
@@ -44,6 +55,15 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+    restart: unless-stopped
+
+  # Catches every email the CMS sends (nothing is delivered). Web UI + REST API on 45852, SMTP on
+  # 45853 for a host run outside Docker (appsettings.json). No volume: messages reset with the stack.
+  smtp4dev:
+    image: rnwood/smtp4dev:3.15.0
+    ports:
+      - "45852:80"
+      - "45853:25"
     restart: unless-stopped
 
 volumes:

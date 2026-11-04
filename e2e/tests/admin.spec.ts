@@ -32,8 +32,8 @@ test.describe('admin (seeded content)', () => {
   test('/wadmin/pages lists every seeded page plus the default Home and Dashboard', async ({ page }) => {
     await open(page, '/wadmin/pages');
     const titles = (await page.locator('a.admin-list-title').allTextContents()).map((t) => t.trim());
-    // Home (/) and the /wadmin Dashboard are created by DefaultContentSeeder, not the JSON seed.
-    expect(titles.sort()).toEqual([...pages.map((p) => p.title), 'Home', 'Dashboard'].sort());
+    // Home (/), the /wadmin Dashboard and the /wadmin/users and /wadmin/roles pages come from the CMS's own seed file (cms-pages.contentseed.json), not the TestHost's.
+    expect(titles.sort()).toEqual([...pages.map((p) => p.title), 'Home', 'Dashboard', 'Users', 'Roles'].sort());
   });
 
   test('/wadmin/articlelists lists Test Articles, which lists both articles', async ({ page }) => {
