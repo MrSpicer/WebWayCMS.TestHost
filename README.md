@@ -131,17 +131,16 @@ Zones exercised:
 
 ### Manual walkthrough
 
-Run against a **fresh** database. Dropping the volume (`-v`) is **mandatory**: the previously
+Run against a **fresh** database. Dropping the volume is **mandatory** (so never pass `-p` here): the previously
 committed migration `20260817014733_AddFaqs` was replaced by `20260817185956_AddFaqs`, so a volume
 that ran the old one has it in the host history table and the new ID's `CreateTable("Faqs")` hits
 Postgres `42P07 relation "Faqs" already exists` at startup. (Widget seeding also only inserts, so a
 previously-seeded configuration-less row would mask a new configuration type.)
-`StartIntegrationHost.sh` only offers to tear down when a stack is *already running*, and defaults to
-**N** — a stopped-but-not-`-v`-torn-down stack reaches the `42P07` failure with no prompt at all.
+`StartIntegrationHost.sh` does this by default: it tears down any existing stack (running or stopped)
+together with its DB volume before starting. Only `-p`/`--persist` keeps an old volume.
 
 ```bash
-./scripts/TearDownIntegrationhost.sh -v    # drop the DB volume
-./scripts/StartIntegrationHost.sh
+./scripts/StartIntegrationHost.sh          # tears down + drops the DB volume, then starts fresh
 ```
 
 Then at `http://localhost:45847`:
@@ -305,7 +304,7 @@ on each zone wrapper, the `_PageDiagnostics` block (`active-view`, `page-control
 
 > **Page-type seeding is insert-only.** Editing a `[PageController]` display attribute after the
 > first run has no effect — the database row is authoritative. Change metadata at `/wadmin/pagetypes`,
-> or reset the DB with `./scripts/TearDownIntegrationhost.sh -v` to re-seed.
+> or reset the DB with `./scripts/StartIntegrationHost.sh` (which drops the volume by default) to re-seed.
 
 ### Gaps the suite is built to expose
 
@@ -364,8 +363,7 @@ Its users are named `a-e2e-<reverse timestamp>-…@example.test`, so the newest 
 list (25 per page) however many runs the stack has seen.
 
 ```bash
-./scripts/TearDownIntegrationhost.sh -v    # from the CMS repo root
-./scripts/StartIntegrationHost.sh
+./scripts/StartIntegrationHost.sh          # from the CMS repo root; starts on a fresh DB
 cd WebWayCMS.TestHost/e2e
 npm ci
 npm run install-browsers                   # once: downloads Chromium

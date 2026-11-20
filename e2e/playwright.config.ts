@@ -3,7 +3,7 @@ import { defineConfig, devices } from '@playwright/test';
 /**
  * End-to-end suite for the TestHost. It asserts what the content seeded by `contentseed/` and
  * `Fixtures/` renders through the host's views, so it must run against a stack booted on a FRESH
- * database (`./scripts/TearDownIntegrationhost.sh -v && ./scripts/StartIntegrationHost.sh`).
+ * database (`./scripts/StartIntegrationHost.sh`, which drops the DB volume unless `-p` is passed).
  * Every test is read-only except the `*.write.spec.ts` files, which run in the `writes` project after
  * all read-only tests and sweep what they create, so the suite can be re-run against the same stack.
  * `account.write.spec.ts` reads the account emails from the stack's smtp4dev mail catcher
