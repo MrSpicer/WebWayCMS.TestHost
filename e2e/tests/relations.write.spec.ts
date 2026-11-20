@@ -52,7 +52,7 @@ async function createPage(page: Page, title: string, slug: string, parentId?: st
   await page.locator('#Slug').fill(slug);
   await page.locator('#ControllerName').selectOption('GenericPage');
   if (parentId) await pick(page, 'ParentNodeId', parentId);
-  await Promise.all([page.waitForURL(/\/wadmin\/pages$/), page.getByRole('button', { name: 'Publish', exact: true }).click()]);
+  await Promise.all([page.waitForURL(/\/wadmin\/pages$/), page.getByRole('button', { name: 'Save and Publish', exact: true }).click()]);
   await expect(page.locator('.notification.is-danger')).toHaveCount(0);
   return pageId(page, title);
 }
@@ -121,7 +121,7 @@ test('modal publish: a New list created through the picker modal goes live, not 
 
   const frame = page.frameLocator('iframe.relation-modal-frame');
   await frame.locator('#Title').fill(`${PREFIX}Live List`);
-  await frame.getByRole('button', { name: 'Publish', exact: true }).click();
+  await frame.getByRole('button', { name: 'Save and Publish', exact: true }).click();
 
   await expect(page.locator('[data-relation-modal]')).toHaveCount(0);
   const select = page.locator('select[name="ArticleListId"]');
