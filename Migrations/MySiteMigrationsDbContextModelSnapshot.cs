@@ -1179,7 +1179,7 @@ namespace IntegrationHost.Migrations
 
                             b1.HasKey("IdentityUserPasskeyCredentialId");
 
-                            b1.ToTable("AspNetUserPasskeys", t =>
+                            b1.ToTable("AspNetUserPasskeys", null, t =>
                                 {
                                     t.ExcludeFromMigrations();
                                 });
@@ -1288,7 +1288,7 @@ namespace IntegrationHost.Migrations
 
                             b1.HasKey("ContentVersionId", "__synthesizedOrdinal");
 
-                            b1.ToTable("ContentVersions", t =>
+                            b1.ToTable("ContentVersions", null, t =>
                                 {
                                     t.ExcludeFromMigrations();
                                 });

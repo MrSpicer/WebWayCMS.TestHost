@@ -36,6 +36,43 @@ services:
         condition: service_healthy
       smtp4dev:
         condition: service_started
+    healthcheck:
+      # 200 only after migrations + seeding finished; the rendering host waits on this so the two
+      # hosts never run EF migrations against the same database concurrently.
+      test: ["CMD", "wget", "-qO-", "http://localhost:8080/"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+    restart: unless-stopped
+
+  # Rendering-only host against the same database (WEBWAYCMS_DEPLOYMENT_MODE=rendering, see
+  # Program.cs): no admin surface, no seeding, no MCP. It serves the public site the admin host
+  # publishes; its caches invalidate when the admin host's publishes bump the shared
+  # cache-generation stamp.
+  rendering:
+    build:
+      context: ../
+      dockerfile: WebWayCMS.TestHost/Dockerfile
+    ports:
+      - "45854:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      WEBWAYCMS_DEPLOYMENT_MODE: rendering
+      ConnectionStrings__DefaultConnection: Host=db;Port=5432;Database=integration-host;Username=integration-host;Password=integration-host
+      # The rendering host serves the public Identity pages too, so account emails go to the
+      # same mail catcher.
+      Smtp__Host: smtp4dev
+      Smtp__Port: "25"
+      Smtp__EnableSsl: "false"
+      Smtp__FromAddress: noreply@integration-host.test
+      Smtp__FromName: WebWayCMS TestHost
+      AuthRateLimiting__PermitLimit: "100"
+    depends_on:
+      web:
+        condition: service_healthy
+      smtp4dev:
+        condition: service_started
     restart: unless-stopped
 
   db:
