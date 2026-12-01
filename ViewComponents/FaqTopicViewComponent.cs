@@ -13,7 +13,8 @@ using WebWayCMS.TestHost.Models.Faq;
 namespace WebWayCMS.TestHost.ViewComponents;
 
 /// <summary>
-/// Host-owned routable widget. The <c>{topic}</c> segment names a <c>faqtopics</c> item by slug, and the
+/// Host-owned routable widget. The <c>{topic}</c> segment names a <c>faqtopics</c> item by slug (else the
+/// configured <see cref="FaqTopicConfiguration.TopicId"/>, which may be inherited from a parent widget), and the
 /// widget lists that topic's FAQs through the FAQ → topic containment
 /// (<see cref="FaqModel.TopicRelation"/>), so an unknown or unpublished topic lists nothing. Generates two widget routes — <c>topics/{topic}</c> and
 /// <c>topics/{topic}/page/{pageNumber:int}</c> — proving multi-route generation, literal segments inside a
@@ -22,10 +23,11 @@ namespace WebWayCMS.TestHost.ViewComponents;
 /// </summary>
 [ContentZoneComponent(
     DisplayName = "FAQ Topic",
-    Description = "Renders FAQs filtered by a URL topic segment.",
+    Description = "Renders a topic's FAQs (from the URL topic segment or the configured topic), or a list of topics.",
     Category = "FAQ Test Routing",
     IconClass = "fa-tags",
     Order = 20,
+    SupportsList = true,
     ConfigurationType = typeof(FaqTopicConfiguration)
 )]
 public class FaqTopicViewComponent : WidgetViewComponent, IRoutableViewComponent
@@ -47,6 +49,9 @@ public class FaqTopicViewComponent : WidgetViewComponent, IRoutableViewComponent
 
         var ct = HttpContext.RequestAborted;
 
+        if (DisplayModeFor(config) == WidgetDisplayMode.List)
+            return await InvokeListAsync(config, ct);
+
         var topic = ViewContext.RouteData.Values.TryGetValue("topic", out var topicObj)
             ? topicObj?.ToString() ?? string.Empty
             : string.Empty;
@@ -59,7 +64,17 @@ public class FaqTopicViewComponent : WidgetViewComponent, IRoutableViewComponent
         }
 
         // Both reads follow the read context: a draft topic (or a FAQ under one) is visible only in preview.
-        var topicDto = await _topicStore.GetBySlugAsync(topic, ct);
+        // The URL's {topic} wins; without one, the configured (or inherited) TopicId.
+        FaqTopicDTO? topicDto = null;
+        if (!string.IsNullOrEmpty(topic))
+        {
+            topicDto = await _topicStore.GetBySlugAsync(topic, ct);
+        }
+        else if (config.TopicId is { } topicId && topicId != Guid.Empty)
+        {
+            topicDto = await _topicStore.GetAsync(topicId, ct);
+            topic = topicDto?.Version.Slug ?? string.Empty;
+        }
         var matched = topicDto == null
             ? new List<FaqDTO>()
             : (await _store.FindRelatedAsync(FaqModel.TopicRelation, topicDto.Version.Node.Id, ct))
@@ -83,11 +98,28 @@ public class FaqTopicViewComponent : WidgetViewComponent, IRoutableViewComponent
         return ModeView(config, vm);
     }
 
+    /// <summary>List mode: the configured (or inherited) topics, in order; a topic not visible here is left out.</summary>
+    private async Task<IViewComponentResult> InvokeListAsync(FaqTopicConfiguration config, CancellationToken ct)
+    {
+        var topics = new List<FaqTopicDTO>();
+        foreach (var id in config.TopicIds.Where(id => id != Guid.Empty).Distinct())
+        {
+            if (await _topicStore.GetAsync(id, ct) is { } topic)
+                topics.Add(topic);
+        }
+
+        return ModeView(config, new FaqTopicListViewModel { Configuration = config, Topics = topics });
+    }
+
     string IRoutableViewComponent.ComponentName => "FaqTopic";
 
     Task<IReadOnlyList<CMSRouteDTO>> IRoutableViewComponent.GenerateRoutesAsync(
         string parentRoute, Guid contentZoneItemNodeId, WidgetDisplayMode displayMode, CancellationToken ct)
     {
+        // A topic list owns no routes (its routes would collide with a Single FaqTopic on the same page).
+        if (displayMode == WidgetDisplayMode.List)
+            return Task.FromResult<IReadOnlyList<CMSRouteDTO>>([]);
+
         var routes = new List<CMSRouteDTO>
         {
             new()

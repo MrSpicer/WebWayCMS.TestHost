@@ -30,7 +30,10 @@
         "question": "How do I reset my password?",
         "answer": "<p>Choose <em>Forgot your password?</em> on the sign-in page and follow the link we email you.</p>",
         "helpfulnessRating": 5,
-        "faqTopicId": "@seed:55555555-0000-4000-8000-000000000001"
+        "faqTopicId": "@seed:55555555-0000-4000-8000-000000000001",
+        "topicIds": [
+          "@seed:55555555-0000-4000-8000-000000000001"
+        ]
       }
     },
     {
@@ -43,7 +46,11 @@
         "question": "Where can I update my account details?",
         "answer": "<p>Open your account page from the profile menu and edit your name, email, and preferences.</p>",
         "helpfulnessRating": 4,
-        "faqTopicId": "@seed:55555555-0000-4000-8000-000000000001"
+        "faqTopicId": "@seed:55555555-0000-4000-8000-000000000001",
+        "topicIds": [
+          "@seed:55555555-0000-4000-8000-000000000001",
+          "@seed:55555555-0000-4000-8000-000000000002"
+        ]
       }
     },
     {
@@ -56,7 +63,10 @@
         "question": "How do I contact support?",
         "answer": "<p>Use the contact form, or email <strong>support@example.com</strong> and we will reply within one business day.</p>",
         "helpfulnessRating": 3,
-        "faqTopicId": "@seed:55555555-0000-4000-8000-000000000001"
+        "faqTopicId": "@seed:55555555-0000-4000-8000-000000000001",
+        "topicIds": [
+          "@seed:55555555-0000-4000-8000-000000000001"
+        ]
       }
     },
     {
@@ -69,7 +79,10 @@
         "question": "What are your support hours?",
         "answer": "<p>Support is available Monday to Friday, 9am to 5pm.</p>",
         "helpfulnessRating": 2,
-        "faqTopicId": "@seed:55555555-0000-4000-8000-000000000001"
+        "faqTopicId": "@seed:55555555-0000-4000-8000-000000000001",
+        "topicIds": [
+          "@seed:55555555-0000-4000-8000-000000000001"
+        ]
       }
     },
     {
@@ -82,7 +95,11 @@
         "question": "How do I update my card on file?",
         "answer": "<p>Edit your payment method on the billing page and save the new card details.</p>",
         "helpfulnessRating": 1,
-        "faqTopicId": "@seed:55555555-0000-4000-8000-000000000002"
+        "faqTopicId": "@seed:55555555-0000-4000-8000-000000000002",
+        "topicIds": [
+          "@seed:55555555-0000-4000-8000-000000000002",
+          "@seed:55555555-0000-4000-8000-000000000001"
+        ]
       }
     },
     {
@@ -95,7 +112,10 @@
         "question": "How do I request a refund?",
         "answer": "<p>Refunds are processed within 30 days.</p><script>alert('xss')</script><p onclick=\"alert('xss')\">Contact billing for help.</p>",
         "helpfulnessRating": 0,
-        "faqTopicId": "@seed:55555555-0000-4000-8000-000000000002"
+        "faqTopicId": "@seed:55555555-0000-4000-8000-000000000002",
+        "topicIds": [
+          "@seed:55555555-0000-4000-8000-000000000002"
+        ]
       }
     },
     {
@@ -107,7 +127,8 @@
         "slug": "draft-unpublished",
         "question": "How can I verify the draft preview path?",
         "answer": "<p>Open the FAQ list and use the preview action on the draft row.</p>",
-        "helpfulnessRating": 5
+        "helpfulnessRating": 5,
+        "topicIds": []
       }
     }
   ]

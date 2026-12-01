@@ -52,9 +52,9 @@ fixtures span both source providers so a single boot exercises both:
 | File | Provider | Contents |
 |---|---|---|
 | `Fixtures/faqs.contentseed.json` | embedded resource (`.contentseed.json` suffix) | 2 `faqtopics` + 7 `faqs` items |
-| `contentseed/pages.json` | disk folder (`ContentSeed:Path` defaults to `contentseed`) | 7 `pages` items |
+| `contentseed/pages.json` | disk folder (`ContentSeed:Path` defaults to `contentseed`) | 8 `pages` items |
 | `contentseed/content.json` | disk folder | 4 `contentblocks`, 1 `images` (`@media:media/test-pattern.png`), 1 `articlelists` + 2 `articles` |
-| `contentseed/zones.json` | disk folder | 16 zone items (`zone` locators) filling every page's zones — see below |
+| `contentseed/zones.json` | disk folder | 19 zone items (`zone` locators) filling every page's zones — see below |
 
 Seed-id ranges: `11111111-…` FAQs, `22222222-…` pages, `33333333-…` other content, `44444444-…` zone items,
 `55555555-…` FAQ topics.
@@ -80,7 +80,7 @@ FAQ slugs:
 `billing` matches **2**. Ratings are all distinct so `data-faq-rating` assertions pin the right row.
 
 Page slugs: `faq-test`, `page-test` (+ its child `page-test/nested`), `zones`, `zones-landing`,
-`configured`, `articles-test`.
+`configured`, `articles-test`, `inherit`.
 
 Seeded zone content (every page is published with it, so nothing is pending):
 
@@ -95,12 +95,27 @@ Seeded zone content (every page is published with it, so nothing is pending):
 | `/zones-landing` `LandingHero` | `ContentBlock` "Seeded landing hero block."; `Image` (the test pattern, with caption) |
 | `/zones-landing` `PageMain` | `Faq` **List** (`list.default`, "Landing FAQs") |
 | `/zones-landing` `LandingCta` | `FaqCount` |
+| `/inherit` `Main` | `Faq` **Single** (`view.WithRelated` / `edit.WithRelated`, configured `general-account-page` — Topics General, Billing — owns `/inherit/{slug}`) → its `Related` drop zone: `FaqTopic` **List** with `TopicIds@inherit = { faqs, TopicIds }` (all the FAQ's topics); `FaqTopic` **Single** with `TopicId@inherit = { faqs, TopicIds }` (the first topic's FAQs; owns `/inherit/topics/{topic}`) |
 | `/articles-test` `Main` | `Article` **List** (the "Test Articles" list, newest first) — owns `/articles-test/{slug}` (`first-seeded-article`, `second-seeded-article`) |
 
 The seed `id` in each file is a **stable key, not a node id** — the ledger maps it to a CMS-generated
 `ContentNode.Id`, so Playwright keys off **slugs**, not seed guids. Cross-item references
 (`ConfiguredPage.FeaturedFaqId` → the `general-reset-password` FAQ, and the `nested` page's
 `ParentNodeId` → the `page-test` page) use `@seed:{guid}` tokens resolved through the ledger.
+
+`/inherit` is the widget inheritance example (see the CMS's `docs/widget-system.md` → Widget Context and Inherited
+Fields): widgets dropped into the FAQ widget's `Related` drop zone show that FAQ's topics. The parent needs only the
+two views with the zone; the children are ordinary `FaqTopic` widgets whose topic pickers are bound to "FAQ ›
+Topics". On `/inherit` they follow the configured FAQ (General, Billing); on `/inherit/billing-update-card` they
+follow the URL's FAQ (Billing, General) — inferred from the parent's view model, no parent code; on
+`/inherit/topics/billing` the Single child's own route wins for it. A widget added to the zone in the editor starts
+out inheriting (List: all topics; Single: the first, with an Item choice). Specs:
+`e2e/tests/widget-inheritance.read.spec.ts` and `widget-inheritance.write.spec.ts`.
+
+FAQs also carry a many **Topics** reference (`FaqUpsertViewModel.TopicIds`, Detach on delete) next to the single
+containment topic: `general-account-page` is about General and Billing, `billing-update-card` about Billing and
+General, every other published FAQ just its own topic. `FaqTopic` is list-capable: Single lists one topic's FAQs
+(the URL's `{topic}`, else its `TopicId` picker), List lists the topics in its `TopicIds` picker and owns no routes.
 
 Seeding is **idempotent**: an admin edit to a seeded FAQ survives reboots, and changing a fixture file
 re-applies it as a new version on the same node. To build the site by hand instead, disable seeding

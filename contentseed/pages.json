@@ -82,6 +82,18 @@
         "viewName": "Default",
         "configurationJson": "{\"style\":\"\",\"meta\":\"<meta name=\\\"description\\\" content=\\\"Seeded Article widget test page.\\\">\"}"
       }
+    },
+    {
+      "id": "22222222-0000-4000-8000-000000000008",
+      "contentType": "pages",
+      "publish": true,
+      "fields": {
+        "title": "Inherit Test",
+        "slug": "inherit",
+        "controllerName": "GenericPage",
+        "viewName": "Default",
+        "configurationJson": "{\"style\":\"\",\"meta\":\"<meta name=\\\"description\\\" content=\\\"Seeded widget context inheritance test page.\\\">\"}"
+      }
     }
   ]
 }

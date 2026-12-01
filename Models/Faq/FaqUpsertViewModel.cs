@@ -27,4 +27,13 @@ public sealed class FaqUpsertViewModel : BaseContentViewModel
     [ContentRelation("faqtopics", Kind = ContentRelationKind.Containment)]
     [FormProperty(Label = "Topic", HelpText = "The FAQ topic this question belongs to.", Order = 6)]
     public Guid? FaqTopicId { get; init; }
+
+    /// <summary>
+    /// Every topic this FAQ is about (one or more): a many reference, independent of the containment above.
+    /// Deleting a topic removes it from here (<see cref="RelationDeletePolicy.Detach"/>). A widget dropped into a
+    /// single-FAQ widget's zone inherits these as "FAQ › Topics".
+    /// </summary>
+    [ContentRelation("faqtopics", OnTargetDelete = RelationDeletePolicy.Detach)]
+    [FormProperty(Label = "Topics", HelpText = "Every topic this question is about.", Order = 7)]
+    public IEnumerable<Guid> TopicIds { get; init; } = [];
 }

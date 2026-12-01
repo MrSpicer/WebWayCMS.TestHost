@@ -1,0 +1,9 @@
+@model WebWayCMS.TestHost.Models.Faq.FaqDetailViewModel
+@* Zone editor view of the single FAQ with its Related drop zone: the zone renders here (in edit mode, inherited from
+   the enclosing zone), so widgets dropped into it are edited in place and inherit "FAQ" / "FAQ › Topics". *@
+<div class="faq-detail-edit" data-testid="faq-detail-edit">
+    <p class="has-text-weight-semibold">@(Model.Faq?.Title ?? "FAQ (none selected)")</p>
+    <div class="faq-related" data-testid="faq-related">
+        @await Component.InvokeAsync("ContentZone", new { zoneName = "Related" })
+    </div>
+</div>

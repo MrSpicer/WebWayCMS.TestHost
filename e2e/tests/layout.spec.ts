@@ -17,6 +17,7 @@ const TOP_LEVEL = [
   ['Zone Landing', '/zones-landing'],
   ['Configured Page', '/configured'],
   ['Articles Test', '/articles-test'],
+  ['Inherit Test', '/inherit'],
 ];
 
 function sortPairs(pairs: string[][]): string[][] {

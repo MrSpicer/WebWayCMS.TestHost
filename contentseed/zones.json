@@ -209,6 +209,46 @@
         "isActive": true,
         "metadataJson": "{\"DisplayMode\":\"List\"}"
       }
+    },
+    {
+      "id": "44444444-0000-4000-8000-000000000017",
+      "contentType": "contentzoneitems",
+      "zone": {
+        "page": "@seed:22222222-0000-4000-8000-000000000008",
+        "slot": "Main"
+      },
+      "fields": {
+        "componentName": "Faq",
+        "componentPropertiesJson": "{\"ViewName\":\"WithRelated\",\"FaqId\":\"@seed:11111111-0000-4000-8000-000000000002\"}",
+        "isActive": true
+      }
+    },
+    {
+      "id": "44444444-0000-4000-8000-000000000018",
+      "contentType": "contentzoneitems",
+      "zone": {
+        "item": "@seed:44444444-0000-4000-8000-000000000017",
+        "slot": "Related"
+      },
+      "fields": {
+        "componentName": "FaqTopic",
+        "componentPropertiesJson": "{\"EmptyMessage\":\"No inherited topics.\",\"TopicIds@inherit\":{\"type\":\"faqs\",\"relation\":\"TopicIds\"}}",
+        "isActive": true,
+        "metadataJson": "{\"DisplayMode\":\"List\"}"
+      }
+    },
+    {
+      "id": "44444444-0000-4000-8000-000000000019",
+      "contentType": "contentzoneitems",
+      "zone": {
+        "item": "@seed:44444444-0000-4000-8000-000000000017",
+        "slot": "Related"
+      },
+      "fields": {
+        "componentName": "FaqTopic",
+        "componentPropertiesJson": "{\"PageSize\":10,\"EmptyMessage\":\"No inherited topic.\",\"TopicId@inherit\":{\"type\":\"faqs\",\"relation\":\"TopicIds\"}}",
+        "isActive": true
+      }
     }
   ]
 }

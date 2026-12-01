@@ -1,0 +1,19 @@
+@model WebWayCMS.TestHost.Models.Faq.FaqTopicListViewModel
+<div class="faq-topic-list-widget" data-testid="faq-topic-list" data-view="Default" data-topic-count="@Model.Topics.Count">
+    @if (Model.Topics.Count == 0)
+    {
+        <div class="faq-topic-list-empty" data-testid="faq-topic-list-empty">@(Model.Configuration.EmptyMessage ?? "No topics.")</div>
+    }
+    else
+    {
+        <ul class="faq-topic-list-items">
+            @foreach (var topic in Model.Topics)
+            {
+                <li data-topic="@topic.Version.Slug">
+                    <strong class="faq-topic-list-title">@topic.Version.Title</strong>
+                    <span class="faq-topic-list-description">@topic.Description</span>
+                </li>
+            }
+        </ul>
+    }
+</div>
