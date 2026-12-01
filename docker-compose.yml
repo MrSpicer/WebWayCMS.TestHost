@@ -39,7 +39,7 @@ services:
     healthcheck:
       # 200 only after migrations + seeding finished; the rendering host waits on this so the two
       # hosts never run EF migrations against the same database concurrently.
-      test: ["CMD", "wget", "-qO-", "http://localhost:8080/"]
+      test: ["CMD", "wget", "-qO-", "http://localhost:8080/healthz/ready"]
       interval: 5s
       timeout: 5s
       retries: 30
@@ -73,6 +73,13 @@ services:
         condition: service_healthy
       smtp4dev:
         condition: service_started
+    healthcheck:
+      # The CMS readiness endpoint: 200 once the host is listening and the shared database answers.
+      test: ["CMD", "wget", "-qO-", "http://localhost:8080/healthz/ready"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
     restart: unless-stopped
 
   db:
