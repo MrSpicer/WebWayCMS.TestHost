@@ -93,6 +93,7 @@ test.describe('FAQ topics (host containment)', () => {
     await open(page, '/wadmin/faqs/create');
     const picker = page.locator('[name="FaqTopicId"]');
     await expect(picker).toHaveCount(1);
-    await expect(page.locator('[data-endpoint="/wadmin/faqtopics/api/list"]')).toHaveCount(1);
+    // Scoped to this field: the form has other faqtopics pickers (the many-valued Topics field).
+    await expect(picker).toHaveAttribute('data-endpoint', '/wadmin/faqtopics/api/list');
   });
 });

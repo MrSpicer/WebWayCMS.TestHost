@@ -30,9 +30,9 @@
     {
         @* TODO: Page-config rich text is NOT sanitized on save — RichTextSanitizer runs only over
            top-level string properties at AdminCrudModel.SaveUpsertAsync, and the page's rich-text
-           config lives inside the ConfigurationJson hidden string, so it is stored raw. This is the
-           same class of gap as the widget-config one (docs/architecture/04-content-zone-framework.md
-           §10.1); rendered with @Html.Raw deliberately to expose it. *@
+           config lives inside the ConfigurationJson hidden string, so it is stored raw (zone-item
+           widget config is sanitized by WidgetConfigurationJson.Sanitize; page config has no such
+           pass); rendered with @Html.Raw deliberately to expose it. *@
         <div>@Html.Raw(cfg.Body)</div>
     }
 </div>
