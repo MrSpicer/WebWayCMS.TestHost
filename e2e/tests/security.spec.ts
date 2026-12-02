@@ -7,7 +7,7 @@ const DEFAULT_CSP =
   "default-src 'self'; script-src 'self' https://cdn.ckeditor.com/ckeditor5/46.1.1/; " +
   "style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.ckeditor.com; " +
   "img-src 'self' data: https://cdn.ckeditor.com; font-src 'self' https://cdnjs.cloudflare.com; " +
-  "connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'";
+  "connect-src 'self' https://proxy-event.ckeditor.com; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'";
 
 const PUBLIC_PAGES = ['/faq-test', '/zones', '/zones-landing', '/configured', '/articles-test'];
 

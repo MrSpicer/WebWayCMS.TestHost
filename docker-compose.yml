@@ -1,7 +1,8 @@
 # Self-contained compose stack for the Integration-Host example (web + postgres + smtp4dev).
 # This is a throwaway test stack, so all values are hardcoded. The only value taken
 # from the environment is CKEDITOR_LICENSE_KEY (a real licensed key that must not be
-# committed); it defaults to empty, in which case CKEditor runs unlicensed.
+# committed; StartIntegrationHost.sh reads it from the user-secret CKEditor:LicenseKey when
+# unset); empty leaves rich-text fields as plain textareas.
 services:
   web:
     build:
