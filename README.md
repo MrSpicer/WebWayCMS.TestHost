@@ -14,6 +14,7 @@ Run these from the **CMS repo root**:
 ```bash
 ./scripts/StartIntegrationHost.sh          # tear down any existing stack + its DB volume, build, start, wait for 200
 ./scripts/StartIntegrationHost.sh -p       # (--persist) keep the existing DB volume
+./scripts/StartIntegrationHost.sh -u       # (--update) rebuild + redeploy only web/rendering of a running stack
 ./scripts/TearDownIntegrationhost.sh       # stop + remove the stack and the DB volume (-p keeps the volume)
 ```
 
@@ -22,6 +23,9 @@ Run these from the **CMS repo root**:
 prints the admin credentials. If anything fails it dumps the compose logs and tears the stack down.
 By default every start is a **fresh database**. The seeded fixtures and the Playwright suite assume
 one, so pass `-p` only when you deliberately want to keep existing data.
+For a faster restart after a code change, `-u` (`--update`, implies `-p`) rebuilds the image and
+recreates only the `web` container, then `rendering` once `web` is healthy; postgres, smtp4dev and the
+data are left alone (it fails if the stack is not running, and an unchanged image recreates nothing).
 
 ## Hosts and ports
 
