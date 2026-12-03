@@ -1,4 +1,5 @@
 using WebWayCMS.Attributes;
+using WebWayCMS.Controllers;
 
 namespace WebWayCMS.TestHost.Pages;
 
@@ -8,7 +9,7 @@ namespace WebWayCMS.TestHost.Pages;
 /// form system ships. The entity picker targets the host <c>faqs</c> content type via the generic
 /// entity-picker endpoint fallback.
 /// </summary>
-public class ConfiguredPageConfiguration
+public class ConfiguredPageConfiguration : PageConfiguration
 {
     [FormProperty(
         Label = "Heading",

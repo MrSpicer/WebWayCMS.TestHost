@@ -1,4 +1,5 @@
 using WebWayCMS.Attributes;
+using WebWayCMS.Controllers;
 
 namespace WebWayCMS.TestHost.Pages;
 
@@ -7,7 +8,7 @@ namespace WebWayCMS.TestHost.Pages;
 /// the visible demonstration of the unsanitized-page-config gap (rich text inside
 /// <c>ConfigurationJson</c> is not sanitized on save).
 /// </summary>
-public class PageTestHubConfiguration
+public class PageTestHubConfiguration : PageConfiguration
 {
     [FormProperty(
         Label = "Intro",

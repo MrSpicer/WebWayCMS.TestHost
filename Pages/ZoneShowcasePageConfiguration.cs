@@ -1,4 +1,5 @@
 using WebWayCMS.Attributes;
+using WebWayCMS.Controllers;
 
 namespace WebWayCMS.TestHost.Pages;
 
@@ -6,7 +7,7 @@ namespace WebWayCMS.TestHost.Pages;
 /// Configuration for the <c>ZoneShowcasePage</c> page type. Deliberately small — the config-heavy
 /// surface belongs to <see cref="ConfiguredPageConfiguration"/>.
 /// </summary>
-public class ZoneShowcasePageConfiguration
+public class ZoneShowcasePageConfiguration : PageConfiguration
 {
     [FormProperty(
         Label = "Heading",
