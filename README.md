@@ -4,7 +4,8 @@ The integration host for WebWayCMS: a small site that consumes the CMS the way a
 exercises it end to end. It adds its own content types, widgets, form components, page types and
 code routes. On boot it seeds a complete test site, which the [Playwright suite](#playwright-suite)
 in `e2e/` checks. It lives as a submodule at `WebWayCMS.TestHost/` in the CMS repo and builds the CMS
-libraries from source through **project references** (`../WebWayCMS/WebWayCMS.csproj`). No package
+libraries from source through **project references** (`../WebWayCMS/WebWayCMS.csproj`, plus
+`../WebWayCMS.Widgets/WebWayCMS.Widgets.csproj` for the built-in content widgets its seeded pages use). No package
 feed or packing step is needed.
 
 ## Quick start
@@ -111,7 +112,7 @@ All of this lives in this project, with no CMS source changes (`Program.cs`):
   and nav-named entries.
 - **View overrides:** the public site is **Bootstrap**. `Views/Shared/_Layout.cshtml` defines the layout,
   with a `RouteNavigation` navbar and the global `SiteFooter` zone. The host shadows the CMS's
-  `RouteNavigation/view.default` and every `Layout/view.*` with Bootstrap versions (host views outrank
+  `RouteNavigation/view.default` and every `Layout/view.*` (from the `WebWayCMS.Widgets` package) with Bootstrap versions (host views outrank
   the RCL). The admin navbar is unaffected, because it renders `admin.Navbar`.
 
 **`GET /_diag/extensibility`** (admin host; the rendering host has no admin handler registry, so `handler_in_registry` fails there) runs 10 checks that the wiring works, and should report 10/10:
