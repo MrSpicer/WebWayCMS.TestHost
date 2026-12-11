@@ -129,7 +129,7 @@ providers:
 | File | Provider | Contents |
 |---|---|---|
 | `Fixtures/faqs.contentseed.json` | embedded resource (`.contentseed.json` suffix) | 2 `faqtopics` + 7 `faqs` items |
-| `contentseed/pages.json` | disk folder (`ContentSeed:Path` defaults to `contentseed`) | 8 `pages` items |
+| `contentseed/pages.json` | disk folder (`ContentSeed:Path` defaults to `contentseed`) | the site (`site` block: id `517e0000-…-000000000001`, host `localhost`) and 8 `pages` items |
 | `contentseed/content.json` | disk folder | 4 `contentblocks`, 1 `images` (`@media:media/test-pattern.png`), 1 `articlelists` + 2 `articles` |
 | `contentseed/zones.json` | disk folder | 19 zone items (`zone` locators) filling every page's zones, see below |
 
