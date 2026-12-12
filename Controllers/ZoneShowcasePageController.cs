@@ -14,7 +14,7 @@ namespace WebWayCMS.TestHost.Controllers;
 /// </summary>
 [PageController(
     DisplayName = "Zone Showcase Page",
-    Description = "Four views over one page, exercising page-scoped, global and nested content zones.",
+    Description = "Four views over one page, exercising page-scoped and nested content zones.",
     Category = "Page Tests",
     ConfigurationType = typeof(ZoneShowcasePageConfiguration),
     IconClass = "fa-table-columns",

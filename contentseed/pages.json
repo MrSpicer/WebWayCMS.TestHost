@@ -2,7 +2,8 @@
   "site": {
     "id": "517e0000-0000-4000-8000-000000000001",
     "name": "WebWayCMS Integration Host",
-    "hostnames": ["localhost"]
+    "hostnames": ["localhost"],
+    "defaultPageLayout": "@seed:c5ed0000-0000-4000-8000-000000000101"
   },
   "items": [
     {
@@ -98,6 +99,30 @@
         "controllerName": "GenericPage",
         "viewName": "Default",
         "configurationJson": "{\"style\":\"\",\"meta\":\"<meta name=\\\"description\\\" content=\\\"Seeded widget context inheritance test page.\\\">\"}"
+      }
+    },
+    {
+      "id": "22222222-0000-4000-8000-000000000009",
+      "contentType": "pages",
+      "publish": true,
+      "fields": {
+        "title": "Layout Test",
+        "slug": "layout-test",
+        "controllerName": "GenericPage",
+        "viewName": "Default",
+        "configurationJson": "{\"pageLayoutNodeId\":\"@seed:77777777-0000-4000-8000-000000000001\"}"
+      }
+    },
+    {
+      "id": "22222222-0000-4000-8000-00000000000a",
+      "contentType": "pages",
+      "publish": true,
+      "fields": {
+        "title": "Own Layout Test",
+        "slug": "layout-own",
+        "controllerName": "ZoneShowcasePage",
+        "viewName": "OwnLayout",
+        "configurationJson": "{\"heading\":\"Own Layout Test\",\"pageLayoutNodeId\":\"@seed:77777777-0000-4000-8000-000000000001\"}"
       }
     }
   ]

@@ -1,0 +1,26 @@
+{
+  "items": [
+    {
+      "id": "77777777-0000-4000-8000-000000000001",
+      "contentType": "pagelayouts",
+      "publish": true,
+      "fields": {
+        "title": "Wide",
+        "viewName": "_LayoutWide"
+      }
+    },
+    {
+      "id": "44444444-0000-4000-8000-000000000030",
+      "contentType": "contentzoneitems",
+      "zone": {
+        "layout": "@seed:77777777-0000-4000-8000-000000000001",
+        "slot": "Banner"
+      },
+      "fields": {
+        "componentName": "RichText",
+        "componentPropertiesJson": "{\"Content\":\"<p>Seeded wide banner</p>\"}",
+        "isActive": true
+      }
+    }
+  ]
+}

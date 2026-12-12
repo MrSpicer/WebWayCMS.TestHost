@@ -26,10 +26,6 @@
         @await Component.InvokeAsync("ContentZone", new { zoneName = "PageFooter" })
     </div>
 
-    <div data-testid="zone-showcase-global">
-        @await Component.InvokeAsync("ContentZone", new { zoneName = "ShowcaseGlobal", IsGlobal = true })
-    </div>
-
     @if (!string.IsNullOrWhiteSpace(Model.Note))
     {
         <p class="text-muted">@Model.Note</p>

@@ -1,0 +1,9 @@
+@model WebWayCMS.TestHost.Pages.ZoneShowcasePageConfiguration
+@{
+    // A view that names its own layout keeps it, whatever page layout its page picks.
+    Layout = "_Layout";
+}
+<div data-testid="showcase-view-ownlayout">
+    <h1>@(string.IsNullOrWhiteSpace(Model.Heading) ? "Own Layout" : Model.Heading)</h1>
+    <p class="text-muted">This view sets its own layout.</p>
+</div>

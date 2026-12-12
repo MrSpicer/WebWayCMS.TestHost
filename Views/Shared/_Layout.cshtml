@@ -35,7 +35,8 @@
     <footer class="border-top footer text-muted">
         <div class="container">
             &copy; 2026 - Integration-Host
-            @await Component.InvokeAsync("ContentZone", new { zoneName = "SiteFooter", IsGlobal = true })
+            @* A layout zone, owned by the page layout naming this file (the CMS seed's "Default" layout). *@
+            @await Component.InvokeAsync("ContentZone", new { zoneName = "Footer", layout = true })
         </div>
     </footer>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>

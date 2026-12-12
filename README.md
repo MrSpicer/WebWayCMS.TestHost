@@ -110,8 +110,12 @@ All of this lives in this project, with no CMS source changes (`Program.cs`):
 - **Code routes:** `CodeTestController`'s `[CmsRoute]` attributes under `/code-test`: literals,
   `{name}`, `{id:int}`, `{query?}`, `{id:guid}`, `page-{slug}`, `{**path}`, a regex constraint, a custom action,
   and nav-named entries.
+- **Page layouts:** a second layout file, `Views/Shared/_LayoutWide.cshtml` (`data-testid="layout-wide"`, a
+  `Banner` layout zone), is the **Wide** page layout (`contentseed/layouts.json`). `/layout-test` picks it;
+  `/layout-own` picks it too, but its view (`ZoneShowcasePage/OwnLayout`) sets `Layout = "_Layout"` itself, which wins.
 - **View overrides:** the public site is **Bootstrap**. `Views/Shared/_Layout.cshtml` defines the layout,
-  with a `RouteNavigation` navbar and the global `SiteFooter` zone. The host shadows the CMS's
+  with a `RouteNavigation` navbar and the `Footer` layout zone (owned by the CMS seed's **Default** page layout, the
+  site default). The host shadows the CMS's
   `RouteNavigation/view.default` and every `Layout/view.*` (from the `WebWayCMS.Widgets` package) with Bootstrap versions (host views outrank
   the RCL). The admin navbar is unaffected, because it renders `admin.Navbar`.
 
@@ -129,15 +133,16 @@ providers:
 | File | Provider | Contents |
 |---|---|---|
 | `Fixtures/faqs.contentseed.json` | embedded resource (`.contentseed.json` suffix) | 2 `faqtopics` + 7 `faqs` items |
-| `contentseed/pages.json` | disk folder (`ContentSeed:Path` defaults to `contentseed`) | the site (`site` block: id `517e0000-…-000000000001`, host `localhost`) and 8 `pages` items |
+| `contentseed/pages.json` | disk folder (`ContentSeed:Path` defaults to `contentseed`) | the site (`site` block: id `517e0000-…-000000000001`, host `localhost`, `defaultPageLayout` = the CMS's Default layout) and 10 `pages` items |
 | `contentseed/content.json` | disk folder | 4 `contentblocks`, 1 `images` (`@media:media/test-pattern.png`), 1 `articlelists` + 2 `articles` |
-| `contentseed/zones.json` | disk folder | 19 zone items (`zone` locators) filling every page's zones, see below |
+| `contentseed/zones.json` | disk folder | zone items (`zone` locators) filling every page's zones and the Default layout's `Footer`, see below |
+| `contentseed/layouts.json` | disk folder | the **Wide** `pagelayouts` item (`_LayoutWide`) and a `RichText` "Seeded wide banner" in its `Banner` zone |
 
 The CMS's own pages (Home `/`, the `/wadmin` Dashboard, `/wadmin/users`, `/wadmin/roles`) come from the
 CMS's seed file, not these.
 
 Seed-id ranges: `11111111-…` FAQs, `22222222-…` pages, `33333333-…` other content, `44444444-…` zone items,
-`55555555-…` FAQ topics.
+`55555555-…` FAQ topics, `77777777-…` page layouts.
 
 FAQ topics `general` and `billing` (both published) are the host's `faqtopics` content type. Each FAQ
 names its topic with `"faqTopicId": "@seed:5555…"`, a containment relation
@@ -171,11 +176,11 @@ Seeded zone content. Every page is published with its zones, so nothing is pendi
 | Page / zone | Items, in order |
 |---|---|
 | `/faq-test` `Main` | `FaqCount`; `Faq` **List** (`list.Accordion`, heading "Seeded FAQ List", featured `general-reset-password`, `data-cfg-testmarker="faq-test-list"`); `Faq` **Single** (configured `general-account-page`, owns `/faq-test/{slug}`); `FaqTopic` (page size 2) |
-| global `SiteFooter` | `FaqCount` (on every page using the layout) |
+| Default layout `Footer` | `FaqCount` (on every page rendered in `_Layout`) |
+| Wide layout `Banner` | `RichText` "Seeded wide banner" (on `/layout-test`) |
 | `/zones` `PageHeader` | `ContentBlock` "Showcase Header Block" |
 | `/zones` `PageMain` | `Layout` `TwoColumnSidebar` → nested `Main`: `ContentBlock` "Layout Main Block"; nested `Sidebar`: `Faq` **List** (`list.Compact`, "Sidebar FAQs") |
 | `/zones` `PageAside` | `FaqCount` |
-| global `ShowcaseGlobal` | `ContentBlock` "Showcase Global Block" |
 | `/zones-landing` `LandingHero` | `ContentBlock` "Landing Hero Block"; `Image` (the test pattern, with caption) |
 | `/zones-landing` `PageMain` | `Faq` **List** (`list.default`, "Landing FAQs") |
 | `/zones-landing` `LandingCta` | `FaqCount` |
@@ -217,7 +222,7 @@ stable, assertable empty state for a hand-built zone.
 | `FaqTopic` | routing (2 routes, Single only), `SupportsList` | `FAQ Test Routing` | **Single**: `topics/{topic}` + `topics/{topic}/page/{pageNumber:int}` (multi-route, literal segments, inline `int` constraint). `{topic}` is a `faqtopics` slug, else the `TopicId` picker, and the widget lists that topic's FAQs through the containment. Views `view.default`/`view.Table`. **List**: the topics in its `TopicIds` picker (`list.default`), no routes |
 
 Zones exercised: `Main` (page-scoped, `GenericPage`), the `Layout` widget's nested `Main` + `Sidebar`, the
-global `SiteFooter` (`_Layout.cshtml`), the `ZoneShowcasePage` slots, and a widget-owned drop zone
+`Footer` and `Banner` layout zones (`_Layout.cshtml`, `_LayoutWide.cshtml`), the `ZoneShowcasePage` slots, and a widget-owned drop zone
 (`Faq` `Related`).
 
 **Assertion surfaces:**
@@ -304,13 +309,13 @@ registration is needed.
 | Page type | Views | Seeded page | What it covers |
 |---|---|---|---|
 | `PageTestHub` | `Index` | `page-test` | Index of the suite: `_PageDiagnostics`, a rich-text intro, a `HubNotice` zone |
-| `ZoneShowcasePage` | `Index`, `TwoColumn`, `Landing`, `Bare` | `zones` (`TwoColumn`), `zones-landing` (`Landing`), `page-test/nested` (`Bare`) | Several views over one page type; page-scoped vs global zones; nested zones; view-switch persistence; a zero-zone view |
+| `ZoneShowcasePage` | `Index`, `TwoColumn`, `Landing`, `Bare`, `OwnLayout` | `zones` (`TwoColumn`), `zones-landing` (`Landing`), `page-test/nested` (`Bare`), `layout-own` (`OwnLayout`) | Several views over one page type; page-scoped and nested zones; view-switch persistence; a zero-zone view; a view that sets its own layout |
 | `ConfiguredPage` | `Index` | `configured` | One config field per `EditorType` plus `HeadingIcon` on the host `IconPicker`, echoed as `data-cfg-*` attributes to prove the `ConfigurationJson` → `CMS:PageConfig` round-trip |
 
 `ZoneShowcasePage` slot names carry a `Page*` prefix (`PageHeader`, `PageMain`, `PageAside`, `PageFooter`)
 on purpose. The `Layout` widget renders *nested* zones named `Main`/`Sidebar`/`Header`/`Content`/`Footer`,
 and unprefixed page slots would produce duplicate `data-zone-name` values once a Layout is dropped in.
-`ShowcaseGlobal` is `IsGlobal = true`. `Landing` adds `LandingHero`/`LandingCta`.
+`Landing` adds `LandingHero`/`LandingCta`.
 
 Page-type registration rows are created once. After that, a boot syncs only the code-owned columns
 (`ConfigurationTypeName`, `PropertyDefinitionsJson`), so a changed display attribute on
@@ -320,7 +325,7 @@ start on a fresh DB.
 **Assertion surfaces:**
 
 - `data-testid="showcase-view-{index|two-column|landing|bare}"` on each view root.
-- `data-testid="zone-{page-header|page-main|page-aside|page-footer|showcase-global|landing-hero|landing-cta|hub-notice}"`
+- `data-testid="zone-{page-header|page-main|page-aside|page-footer|landing-hero|landing-cta|hub-notice}"`
   on each zone wrapper.
 - The `_PageDiagnostics` block: `active-view`, `page-controller`, `page-viewname`, `page-slug`,
   `page-node-id`, `page-version`, `route-pattern`.
@@ -338,7 +343,7 @@ start on a fresh DB.
 3. Before publishing, Preview (`/_preview/{nodeId}`) renders the draft with no `CMSRoutes` row.
 4. After publishing, the slug renders, with `active-view` and `route-pattern` as saved.
 5. In the page zone editor for `zones`:
-   - All four page slots and `ShowcaseGlobal` are editable.
+   - All four page slots are editable; **Edit layout** opens the Default layout's editor (its `Footer`).
    - A `Layout` (`TwoColumnSidebar`) in `PageMain` adds distinct nested `Main`/`Sidebar` zones.
 6. View switch: change `zones` to `Landing` and republish.
    - `PageMain` content stays, `LandingHero` is created, and `PageAside` content is dormant, not deleted.
@@ -393,7 +398,8 @@ named `e2e-…` / `a-e2e-<reverse timestamp>-…` so each run's users stay on th
 | `configured.spec.ts` | `ConfiguredPage` `data-cfg-*` round-trip and the resolved `@seed:` reference |
 | `articles.spec.ts` | Article List widget on `/articles-test` and its `{slug}` route |
 | `widget-inheritance.read.spec.ts` | `/inherit` children following the configured FAQ, the URL's FAQ, and their own route |
-| `layout.spec.ts` | Host `_Layout`: brand, `RouteNavigation` navbar from the route table, global `SiteFooter` |
+| `layout.spec.ts` | Host `_Layout`: brand, `RouteNavigation` navbar from the route table, the `Footer` layout zone |
+| `layouts.spec.ts` | Page layouts: a page in the Wide layout and its `Banner`, a view's own `Layout` winning, the site default, the rendering-only host, the Page Layouts list, the layout editor, layout preview, **Edit layout** links |
 | `code-test.spec.ts` | The `[CmsRoute]` code routes under `/code-test` |
 | `media.spec.ts` | `/media/{sha256}/{fileName}` serving and caching of the seeded image |
 | `security.spec.ts` | Default CSP and security headers, and the zone editor's edit markup |
@@ -402,6 +408,7 @@ named `e2e-…` / `a-e2e-<reverse timestamp>-…` so each run's users stay on th
 | `relations.spec.ts` | Children panels (article list → articles, FAQ topic → FAQs) and the delete-confirm counts |
 | `relations.write.spec.ts` | Reference modal round trip, Explicit route via the routes modal, parent rename rewriting a live child's URL, Parent Page move and the move-under-own-child refusal, two-level subtree delete with its confirm count |
 | `widget-inheritance.write.spec.ts` | Editing the `Related` drop zone in place: a new widget starts inheriting, and a Single child picks a specific related topic |
+| `layouts.write.spec.ts` | A layout zone edit is a draft until the layout publishes (then live on both hosts), Discard changes and history, the delete refusals (site default, in use), a page's layout change waiting for its publish |
 | `account.write.spec.ts` | Register → confirm by email → log in, unconfirmed login refused, resend confirmation, forgot/reset password (via smtp4dev) |
 | `users.write.spec.ts` | `/wadmin/users` and `/wadmin/roles`: invite/accept, filters and paging, profile/email edits, roles and Admin-grant password re-entry, admin reset, lock/unlock, sign-out everywhere, soft delete/restore/purge, self safeguards, non-Admin refusal |
 

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <cms-page-head title-suffix=" - Integration-Host" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+@* The "Wide" page layout's file (contentseed/layouts.json): a second layout pages can pick. Its Banner layout zone
+   belongs to the page layout naming this file. *@
+<body data-testid="layout-wide">
+    <header class="container-fluid border-bottom mb-3">
+        <a class="navbar-brand" href="/">Integration-Host</a>
+        <div class="wide-banner" data-testid="wide-banner">
+            @await Component.InvokeAsync("ContentZone", new { zoneName = "Banner", layout = true })
+        </div>
+    </header>
+    <div class="container-fluid">
+        <main role="main" class="pb-3">
+            @RenderBody()
+        </main>
+    </div>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

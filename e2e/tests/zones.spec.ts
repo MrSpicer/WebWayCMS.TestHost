@@ -9,7 +9,6 @@ import { content, faq, GUID, page as seedPage, textOf } from '../support/seed';
 //                                            -> nested Sidebar: Faq List (list.Compact, MaxItems 3)
 //   PageAside      FaqCount
 //   PageFooter     (nothing)
-//   ShowcaseGlobal ContentBlock "Showcase Global Block" (global zone)
 
 test.describe('/zones (ZoneShowcasePage, TwoColumn)', () => {
   test('renders the TwoColumn view with the seeded heading and note', async ({ page }) => {
@@ -88,18 +87,11 @@ test.describe('/zones (ZoneShowcasePage, TwoColumn)', () => {
     await expect(page.getByTestId('zone-page-footer').locator('.content-zone')).toHaveCount(0);
   });
 
-  test('the global ShowcaseGlobal zone holds its content block', async ({ page }) => {
-    await open(page, '/zones');
-    const global = zone(page.getByTestId('zone-showcase-global'), 'ShowcaseGlobal');
-    await expect(zoneItems(global)).toHaveCount(1);
-    await expect(global.locator('p')).toHaveText(textOf(content('showcase-global-block').content));
-  });
-
   test('page-scoped and nested zone names stay distinct in the DOM', async ({ page }) => {
     await open(page, '/zones');
     const names = await page.locator('main .content-zone').evaluateAll((els) =>
       els.map((e) => e.getAttribute('data-zone-name')),
     );
-    expect(names).toEqual(['PageHeader', 'PageMain', 'Main', 'Sidebar', 'PageAside', 'ShowcaseGlobal']);
+    expect(names).toEqual(['PageHeader', 'PageMain', 'Main', 'Sidebar', 'PageAside']);
   });
 });

@@ -5,7 +5,8 @@ import { pages } from '../support/seed';
 
 // Every public page uses the host _Layout: brand link, a RouteNavigation navbar built from the route
 // table (published pages are named after their title on first publish; [CmsRoute] attributes carry
-// their NavigationName), and the global SiteFooter zone seeded with FaqCount.
+// their NavigationName), and the Footer layout zone (owned by the CMS seed's "Default" page layout, the site's
+// default) seeded with FaqCount — on CMS pages and on the [CmsRoute] code page alike.
 
 const LAYOUT_PAGES = ['/', '/faq-test', '/zones', '/zones-landing', '/page-test', '/page-test/nested', '/configured', '/articles-test', '/code-test'];
 
@@ -18,6 +19,8 @@ const TOP_LEVEL = [
   ['Configured Page', '/configured'],
   ['Articles Test', '/articles-test'],
   ['Inherit Test', '/inherit'],
+  ['Layout Test', '/layout-test'],
+  ['Own Layout Test', '/layout-own'],
 ];
 
 function sortPairs(pairs: string[][]): string[][] {
@@ -26,11 +29,11 @@ function sortPairs(pairs: string[][]): string[][] {
 
 test.describe('site layout', () => {
   for (const url of LAYOUT_PAGES) {
-    test(`${url} renders the brand and the SiteFooter global zone`, async ({ page }) => {
+    test(`${url} renders the brand and the Footer layout zone`, async ({ page }) => {
       await open(page, url);
       await expect(page.locator('a.navbar-brand')).toHaveText('Integration-Host');
       await expect(page.locator('a.navbar-brand')).toHaveAttribute('href', '/');
-      const footerZone = zone(page.locator('footer'), 'SiteFooter');
+      const footerZone = zone(page.locator('footer'), 'Footer');
       await expect(zoneItems(footerZone)).toHaveCount(1);
       await expect(footerZone.getByTestId('faq-count')).toHaveAttribute('data-count', '6');
     });

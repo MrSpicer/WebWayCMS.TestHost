@@ -54,10 +54,11 @@
       }
     },
     {
-      "id": "44444444-0000-4000-8000-000000000005",
+      "id": "44444444-0000-4000-8000-000000000020",
       "contentType": "contentzoneitems",
       "zone": {
-        "name": "SiteFooter"
+        "layout": "@seed:c5ed0000-0000-4000-8000-000000000101",
+        "slot": "Footer"
       },
       "fields": {
         "componentName": "FaqCount",
@@ -128,18 +129,6 @@
       "fields": {
         "componentName": "FaqCount",
         "componentPropertiesJson": "{}",
-        "isActive": true
-      }
-    },
-    {
-      "id": "44444444-0000-4000-8000-000000000011",
-      "contentType": "contentzoneitems",
-      "zone": {
-        "name": "ShowcaseGlobal"
-      },
-      "fields": {
-        "componentName": "ContentBlock",
-        "componentPropertiesJson": "{\"ContentBlockID\":\"@seed:33333333-0000-4000-8000-000000000003\"}",
         "isActive": true
       }
     },
