@@ -34,8 +34,8 @@ public sealed class FaqTopicModel : AdminCrudModel<FaqTopicDTO>
     public override string UpsertViewPath => "~/Views/AdminFaq/FaqTopicUpsert.cshtml";
 
     public FaqTopicModel(IContentStore<FaqTopicDTO> store, IContentStore<FaqDTO> faqStore, IMapper mapper,
-        IChangeSetScope changeSetScope, IRelationBinder relationBinder, IContentDeleteService deletes)
-        : base(changeSetScope, relationBinder, deletes)
+        AdminCrudServices services)
+        : base(services)
     {
         _store = store ?? throw new ArgumentNullException(nameof(store));
         _faqStore = faqStore ?? throw new ArgumentNullException(nameof(faqStore));

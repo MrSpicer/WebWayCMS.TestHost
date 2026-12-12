@@ -386,7 +386,8 @@ Projects (`playwright.config.ts`):
   ones assert the seeded state exactly.
 
 The write specs either sweep what they create (titled `E2E …`) or put it back, so the suite can be
-re-run against the same stack. The exception is test users, which are left in the database. They are
+re-run against the same stack. Specs that sweep by title run in parallel, so each uses its own prefix that no
+other spec's sweep matches (`E2E Rel …` for relations, `E2E Layout …` for layouts). The exception is test users, which are left in the database. They are
 named `e2e-…` / `a-e2e-<reverse timestamp>-…` so each run's users stay on the first list page.
 
 | Spec | Covers |

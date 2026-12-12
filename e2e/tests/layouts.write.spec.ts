@@ -7,11 +7,11 @@ import { GUID } from '../support/seed';
 
 // Writes to page layouts: a layout zone edit is a draft until the layout publishes (on both hosts), discard returns it
 // to what is live, a layout in use can't be deleted, and a page's layout change waits for the page's publish.
-// Everything it adds is "E2E …" and swept before and after, so the suite stays re-runnable on one stack.
+// Everything it adds is "E2E Layout …" (a prefix no other spec's sweep matches) and swept before and after, so the suite stays re-runnable on one stack.
 test.use({ storageState: ADMIN_STATE });
 test.describe.configure({ mode: 'serial' });
 
-const PREFIX = 'E2E ';
+const PREFIX = 'E2E Layout ';
 const RENDERING_URL = process.env.RENDERING_URL ?? 'http://localhost:45854';
 const SWITCH_SLUG = 'e2e-layout-switch';
 
@@ -34,7 +34,7 @@ async function bannerZoneId(page: Page, wide: string): Promise<string> {
   return id!;
 }
 
-/** Removes every E2E widget from Wide's Banner, publishes Wide when it had any, and deletes the E2E page. */
+/** Removes every "E2E Layout …" widget from Wide's Banner, publishes Wide when it had any, and deletes the "E2E Layout …" page. */
 async function sweep(page: Page): Promise<void> {
   const wide = await layoutId(page, 'Wide');
   await open(page, `/wadmin/contentzones/layout/${wide}`);

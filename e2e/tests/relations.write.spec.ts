@@ -5,14 +5,14 @@ import { open } from '../support/helpers';
 import { GUID } from '../support/seed';
 
 // The one spec that writes. It runs in the `writes` project, after every read-only spec has passed
-// (playwright.config.ts), one test at a time, and everything it creates is titled "E2E …" and swept
+// (playwright.config.ts), one test at a time, and everything it creates is titled "E2E Rel …" (a prefix no other spec's sweep matches) and swept
 // before and after the run — so the suite stays re-runnable against the same stack.
 test.use({ storageState: ADMIN_STATE });
 test.describe.configure({ mode: 'serial' });
 
-const PREFIX = 'E2E ';
+const PREFIX = 'E2E Rel ';
 
-/** Deletes every row on `listUrl` whose delete trigger names an "E2E …" item, until none is left. */
+/** Deletes every row on `listUrl` whose delete trigger names an "E2E Rel …" item, until none is left. */
 async function sweep(page: Page, listUrl: string): Promise<void> {
   for (let i = 0; i < 20; i++) {
     await open(page, listUrl);
@@ -190,14 +190,14 @@ test('routes: a modal-added Explicit route, a parent rename rewriting the child 
   await page.locator('select[name="ParentNodeId"]').evaluate((el: HTMLSelectElement, id: string) => {
     const forged = document.createElement('option');
     forged.value = id;
-    forged.textContent = 'E2E Intro';
+    forged.textContent = 'E2E Rel Intro';
     el.add(forged);
     el.value = id;
   }, introId);
   await page.getByRole('button', { name: 'Save as Draft' }).click();
   await expect(page.locator('[data-valmsg-for="ParentNodeId"]')).toContainText('under itself or one of its descendants');
 
-  // 7. Subtree delete: two levels under "E2E Other"; the confirm states the count, and every URL goes.
+  // 7. Subtree delete: two levels under "E2E Rel Other"; the confirm states the count, and every URL goes.
   await createPage(page, `${PREFIX}Deep`, 'deep', introId);
   await expectStatus(page, '/e2e-other/intro/deep', 200);
   await open(page, '/wadmin/pages');
