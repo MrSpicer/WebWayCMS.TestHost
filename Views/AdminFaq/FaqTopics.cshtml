@@ -42,7 +42,7 @@
                                 </td>
                                 <td class="is-hidden-mobile">@topic.Slug</td>
                                 <td data-testid="faq-topic-count">@topic.FaqCount</td>
-                                <td><partial name="_StatusBadge" model="(topic.IsPublished, false)" /></td>
+                                <td><partial name="_StatusBadge" model="new WebWayCMS.Admin.Partials.StatusBadgeModel(topic.IsPublished, false, topic.NodeId)" /></td>
                                 <td class="is-hidden-mobile">@topic.ModificationDate.ToString("yyyy-MM-dd HH:mm")</td>
                                 <td>
                                     <div class="admin-row-actions">
