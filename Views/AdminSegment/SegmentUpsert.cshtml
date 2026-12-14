@@ -1,0 +1,26 @@
+@using WebWayCMS.Admin.Partials
+@using WebWayCMS.TestHost.Models.Segment
+@model SegmentUpsertViewModel
+
+@{
+    var isEdit = Model?.NodeId != null && Model.NodeId != Guid.Empty;
+    ViewData["Title"] = isEdit ? "Edit Segment" : "New Segment";
+    var header = new AdminPageHeaderModel((string)ViewData["Title"]!)
+    {
+        Fluid = false,
+        NodeId = Model?.NodeId,
+        Crumbs = [new AdminCrumb("Segments", Url.Action("Index", "AdminContent", new { contentType = "segments" })!)],
+    };
+    var form = new UpsertFormModel("segments", Model!)
+    {
+        NodeId = Model?.NodeId,
+        IsPublished = Model?.IsPublished == true,
+        UsePublishActions = false,
+    };
+}
+
+<partial name="_AdminPageHeader" model="header" />
+
+<div class="container admin-page-body">
+    <partial name="_UpsertForm" model="form" />
+</div>

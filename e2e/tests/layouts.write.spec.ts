@@ -45,7 +45,7 @@ async function sweep(page: Page): Promise<void> {
   if (ids.length > 0 || (await page.getByRole('button', { name: 'Discard changes' }).count()) > 0)
     await mcp.call('publish_content', { contentType: 'pagelayouts', nodeId: wide });
 
-  const pages = await mcp.call('list_content', { contentType: 'pages' });
+  const pages = (await mcp.call('list_content', { contentType: 'pages' })).items;
   for (const p of pages.filter((x: { title: string }) => x.title.startsWith(PREFIX)))
     await mcp.call('delete_content', { contentType: 'pages', id: p.id });
 }

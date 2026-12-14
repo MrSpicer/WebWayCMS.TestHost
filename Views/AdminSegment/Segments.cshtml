@@ -1,0 +1,36 @@
+@using WebWayCMS.TestHost.Models.Segment
+@model SegmentIndexViewModel
+
+@{
+    ViewData["Title"] = "Segments";
+    var newUrl = Url.Action("Create", "AdminContent", new { contentType = "segments" })!;
+}
+
+<partial name="_AdminPageHeader" model='new AdminPageHeaderModel("Segments") { NewUrl = newUrl, NewLabel = "New Segment" }' />
+
+<div class="container is-fluid admin-page-body">
+    @if (Model.Segments.Count == 0)
+    {
+        <p class="has-text-grey">No segments yet.</p>
+    }
+    else
+    {
+        <table class="table is-fullwidth is-hoverable admin-list-table">
+            <thead>
+                <tr><th scope="col">Segment</th><th scope="col">Slug</th><th scope="col">Status</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var segment in Model.Segments)
+                {
+                    <tr>
+                        <td>
+                            <a asp-controller="AdminContent" asp-action="Edit" asp-route-contentType="segments" asp-route-id="@segment.NodeId" class="admin-list-title">@segment.Title</a>
+                        </td>
+                        <td>@segment.Slug</td>
+                        <td><span class="tag">@(segment.IsPublished ? "Published" : "Draft")</span></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>

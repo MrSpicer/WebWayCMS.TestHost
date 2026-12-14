@@ -3,9 +3,13 @@ using WebWayCMS.Controllers.Admin.Handlers;
 using WebWayCMS.Interfaces;
 using WebWayCMS.Logging;
 
+using WebWayCMS.Data.Services.Variants;
+using WebWayCMS.Services.Variants;
 using WebWayCMS.TestHost.Data;
 using WebWayCMS.TestHost.Diagnostics;
 using WebWayCMS.TestHost.Models.Faq;
+using WebWayCMS.TestHost.Models.Segment;
+using WebWayCMS.TestHost.Variants;
 using WebWayCMS.TestHost.ViewComponents;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -24,8 +28,10 @@ void ConfigureCms(IWebWayCmsBuilder cms)
 {
     cms.AddApplicationAssembly(typeof(FaqDTO).Assembly);
     cms.AddMappingProfile(new FaqMappingProfile());
+    cms.AddMappingProfile(new SegmentMappingProfile());
     cms.AddContentType<FaqDTO>("faqs");
     cms.AddContentType<FaqTopicDTO>("faqtopics");
+    cms.AddContentType<SegmentDTO>("segments");
     cms.AddMigrationsContext<MySiteMigrationsDbContext>("__EFMigrationsHistory_MySite");
 }
 
@@ -37,6 +43,11 @@ else
 {
     builder.Services.AddWebWayCms(builder.Configuration, ConfigureCms);
 }
+
+// Worked-example segment module (the paid feature's seam): a host-owned content type as a segment axis, a resolver
+// keyed on the ww_segment cookie and an admin axis. Registered after the CMS, so the resolver replaces the free
+// culture-only one; with no cookie it behaves exactly like it.
+builder.Services.AddScoped<IContentVariantResolver, SegmentVariantResolver>();
 
 // Routable widgets are collected through IEnumerable<IRoutableViewComponent>, so each one needs an
 // explicit registration alongside its concrete ViewComponent registration (both modes render them).
@@ -51,6 +62,10 @@ if (!renderingOnly)
     builder.Services.AddScoped<IAdminCrudHandler>(sp => sp.GetRequiredService<FaqModel>());
     builder.Services.AddScoped<FaqTopicModel>();
     builder.Services.AddScoped<IAdminCrudHandler>(sp => sp.GetRequiredService<FaqTopicModel>());
+    builder.Services.AddScoped<SegmentModel>();
+    builder.Services.AddScoped<IAdminCrudHandler>(sp => sp.GetRequiredService<SegmentModel>());
+    // The segment axis beside the free language axis in the admin variant switcher.
+    builder.Services.AddScoped<IAdminVariantAxis, SegmentAdminVariantAxis>();
 }
 
 builder.Host.UseCmsSerilog();
@@ -65,6 +80,17 @@ var app = builder.Build();
 
 app.MapGet("/_diag/extensibility", (IServiceProvider services, CancellationToken ct) =>
     ExtensibilityDiagnostics.RunAsync(services, ct));
+
+// The worked-example segment module's entry point: pick a segment (a segments node id, or empty to clear) for this
+// browser. The read chain then prefers that segment's versions, falling back to the unsegmented content.
+app.MapGet("/_diag/segment", (string? value, HttpContext http) =>
+{
+    if (string.IsNullOrWhiteSpace(value))
+        http.Response.Cookies.Delete(SegmentVariantResolver.CookieName);
+    else
+        http.Response.Cookies.Append(SegmentVariantResolver.CookieName, value, new CookieOptions { HttpOnly = true, SameSite = SameSiteMode.Lax });
+    return Results.Text(string.IsNullOrWhiteSpace(value) ? "segment cleared" : $"segment = {value}");
+});
 
 
 

@@ -1,0 +1,24 @@
+{
+  "items": [
+    {
+      "id": "88888888-0000-4000-8000-000000000001",
+      "contentType": "segments",
+      "publish": true,
+      "fields": {
+        "title": "Returning visitor",
+        "slug": "returning",
+        "description": "A worked-example segment selected by the ww_segment cookie."
+      }
+    },
+    {
+      "id": "88888888-0000-4000-8000-000000000002",
+      "contentType": "segments",
+      "publish": true,
+      "fields": {
+        "title": "New visitor",
+        "slug": "new",
+        "description": "A second worked-example segment."
+      }
+    }
+  ]
+}

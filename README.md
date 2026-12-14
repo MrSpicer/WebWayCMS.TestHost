@@ -96,16 +96,23 @@ separately if you want to see the mail.
 
 All of this lives in this project, with no CMS source changes (`Program.cs`):
 
-- **Content types with their own EF tables:** `faqs` (`FaqDTO`) and `faqtopics` (`FaqTopicDTO`), registered by
+- **Content types with their own EF tables:** `faqs` (`FaqDTO`), `faqtopics` (`FaqTopicDTO`) and the worked-example
+  segment type `segments` (`SegmentDTO`), registered by
   `AddContentType`. The schema is in the host migrations context `MySiteMigrationsDbContext`
   (`Migrations/…_AddFaqs`, history table `__EFMigrationsHistory_MySite`), which is migrated after the CMS's.
   The admin handlers are `FaqModel`/`FaqTopicModel` (admin mode only), with custom index/upsert views in
-  `Views/AdminFaq/`.
+  `Views/AdminFaq/`; `SegmentModel`/`Views/AdminSegment/` is the segment axis's own CRUD. Its migration is
+  `Migrations/…_AddSegments`.
 - **Relations:** an FAQ sits under a topic by one containment (`FaqUpsertViewModel.FaqTopicId`) and also
   references several topics (`TopicIds`, `Detach` on delete). There are no FK columns.
 - **Widgets:** `Faq`, `FaqCount` and `FaqTopic`, with the two routable ones registered as
   `IRoutableViewComponent` (both modes). See [Test widgets](#test-widgets).
 - **Form components:** `StarRating` and `IconPicker`. See [Host form components](#host-form-components).
+- **Content variants / the paid-module seam:** the seed's `site` block enables `en-us` (default) and `fr-ca`;
+  `contentseed/fr.json` translates the FAQ Test page (published) plus a `RichText` widget that exists only in French, and
+  translates the first article. `SegmentVariantResolver` (a cookie-selected `ww_segment`) replaces the free culture-only
+  resolver, and `SegmentAdminVariantAxis` adds the segment axis beside the language axis in the admin variant switcher.
+  `/_diag/segment?value=<segments node id>` selects one for the browser (omit `value` to clear).
 - **Page types:** `PageTestHub`, `ZoneShowcasePage` and `ConfiguredPage`. See [Page controller types](#page-controller-types).
 - **Code routes:** `CodeTestController`'s `[CmsRoute]` attributes under `/code-test`: literals,
   `{name}`, `{id:int}`, `{query?}`, `{id:guid}`, `page-{slug}`, `{**path}`, a regex constraint, a custom action,
@@ -133,16 +140,18 @@ providers:
 | File | Provider | Contents |
 |---|---|---|
 | `Fixtures/faqs.contentseed.json` | embedded resource (`.contentseed.json` suffix) | 2 `faqtopics` + 7 `faqs` items |
-| `contentseed/pages.json` | disk folder (`ContentSeed:Path` defaults to `contentseed`) | the site (`site` block: id `517e0000-…-000000000001`, host `localhost`, `defaultPageLayout` = the CMS's Default layout) and 10 `pages` items |
+| `contentseed/pages.json` | disk folder (`ContentSeed:Path` defaults to `contentseed`) | the site (`site` block: id `517e0000-…-000000000001`, host `localhost`, cultures `en-us` (default) + `fr-ca`, `defaultPageLayout` = the CMS's Default layout) and 10 `pages` items |
 | `contentseed/content.json` | disk folder | 4 `contentblocks`, 1 `images` (`@media:media/test-pattern.png`), 1 `articlelists` + 2 `articles` |
 | `contentseed/zones.json` | disk folder | zone items (`zone` locators) filling every page's zones and the Default layout's `Footer`, see below |
 | `contentseed/layouts.json` | disk folder | the **Wide** `pagelayouts` item (`_LayoutWide`) and a `RichText` "Seeded wide banner" in its `Banner` zone |
+| `contentseed/fr.json` | disk folder | `culture: fr-ca` variant items: the FAQ Test page translation, a French-only `RichText` widget, and a translated article |
+| `contentseed/segments.json` | disk folder | 2 `segments` items (the worked-example segment axis) |
 
 The CMS's own pages (Home `/`, the `/wadmin` Dashboard, `/wadmin/users`, `/wadmin/roles`) come from the
 CMS's seed file, not these.
 
 Seed-id ranges: `11111111-…` FAQs, `22222222-…` pages, `33333333-…` other content, `44444444-…` zone items,
-`55555555-…` FAQ topics, `77777777-…` page layouts.
+`55555555-…` FAQ topics, `77777777-…` page layouts, `88888888-…` segments, `a1a1a1a1-…` French variant items.
 
 FAQ topics `general` and `billing` (both published) are the host's `faqtopics` content type. Each FAQ
 names its topic with `"faqTopicId": "@seed:5555…"`, a containment relation

@@ -1,0 +1,43 @@
+{
+  "items": [
+    {
+      "id": "a1a1a1a1-0000-4000-8000-000000000001",
+      "contentType": "pages",
+      "culture": "fr-ca",
+      "variantOf": "@seed:22222222-0000-4000-8000-000000000001",
+      "publish": true,
+      "fields": {
+        "title": "Test FAQ (Français)",
+        "slug": "faq-test"
+      }
+    },
+    {
+      "id": "a1a1a1a1-0000-4000-8000-000000000002",
+      "contentType": "contentzoneitems",
+      "culture": "fr-ca",
+      "zone": {
+        "page": "@seed:22222222-0000-4000-8000-000000000001",
+        "slot": "Main"
+      },
+      "publish": true,
+      "fields": {
+        "componentName": "RichText",
+        "componentPropertiesJson": "{\"Content\":\"<p data-testid=\\\"fr-only\\\">Contenu français seulement.</p>\"}",
+        "isActive": true
+      }
+    },
+    {
+      "id": "a1a1a1a1-0000-4000-8000-000000000003",
+      "contentType": "articles",
+      "culture": "fr-ca",
+      "variantOf": "@seed:33333333-0000-4000-8000-000000000021",
+      "publish": true,
+      "fields": {
+        "title": "Premier article traduit",
+        "slug": "premier-article",
+        "summary": "Résumé du premier article traduit.",
+        "body": "<p>Corps du premier article traduit.</p>"
+      }
+    }
+  ]
+}

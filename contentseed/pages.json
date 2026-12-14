@@ -3,6 +3,10 @@
     "id": "517e0000-0000-4000-8000-000000000001",
     "name": "WebWayCMS Integration Host",
     "hostnames": ["localhost"],
+    "cultures": [
+      { "culture": "en-us", "default": true },
+      { "culture": "fr-ca" }
+    ],
     "defaultPageLayout": "@seed:c5ed0000-0000-4000-8000-000000000101"
   },
   "items": [
