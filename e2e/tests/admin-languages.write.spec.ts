@@ -35,7 +35,8 @@ async function createPage(name: string, publish: boolean): Promise<string> {
 
 async function pickLanguage(page: Page, culture: string, lang: RegExp): Promise<void> {
   await open(page, '/wadmin');
-  await page.locator('#adminCultureSelect').selectOption(culture);
+  await page.locator('#cultureDropdownTrigger').click();
+  await page.locator(`#cultureDropdownMenu button[value="${culture}"]`).click();
   await expect(page.locator('html')).toHaveAttribute('lang', lang);
 }
 

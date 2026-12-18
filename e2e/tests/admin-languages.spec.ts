@@ -15,7 +15,8 @@ const LANGUAGES = [
 
 /** Picks a language in the admin navbar's dropdown (it submits on change) and waits for the page in it. */
 async function pickLanguage(page: Page, culture: string, lang: RegExp): Promise<void> {
-  await page.locator('#adminCultureSelect').selectOption(culture);
+  await page.locator('#cultureDropdownTrigger').click();
+  await page.locator(`#cultureDropdownMenu button[value="${culture}"]`).click();
   await expect(page.locator('html')).toHaveAttribute('lang', lang);
 }
 
@@ -32,7 +33,6 @@ test.describe('admin languages', () => {
       await expect(page.locator('html'), `lang of ${href}`).toHaveAttribute('lang', /^fr/i);
     }
 
-    // A culture-neutral screen (e.g. Widgets) has no dropdown: switch back from the Dashboard.
     await open(page, '/wadmin');
     await pickLanguage(page, 'en-us', /^en/i);
     await expect(page).toHaveTitle('Dashboard');
@@ -44,6 +44,30 @@ test.describe('admin languages', () => {
     const navbar = page.locator('nav.navbar');
     for (const name of ['Tableau de bord', 'Utilisateurs', 'Rôles', 'Journaux'])
       await expect(navbar.getByRole('link', { name, exact: true })).toHaveCount(1);
+  });
+
+  for (const screen of ['widgets', 'formcomponents', 'pagetypes', 'cmsroutes', 'contentzones', 'contenttypes']) {
+    test(`the culture-neutral ${screen} screen keeps the French navbar and the language dropdown`, async ({ page }) => {
+      await open(page, `/wadmin/${screen}`);
+      await pickLanguage(page, 'fr-ca', /^fr/i);
+      await expect(page).toHaveURL(new RegExp(`/wadmin/${screen}$`));
+
+      const navbar = page.locator('nav.navbar');
+      for (const name of ['Tableau de bord', 'Utilisateurs', 'Rôles', 'Journaux'])
+        await expect(navbar.getByRole('link', { name, exact: true })).toHaveCount(1);
+      await expect(page.locator('#cultureDropdownMenu button[aria-current="true"]')).toHaveAttribute('value', 'fr-ca');
+
+      await pickLanguage(page, 'en-us', /^en/i);
+      await expect(navbar.getByRole('link', { name: 'Dashboard', exact: true })).toHaveCount(1);
+    });
+  }
+
+  test('switching language on a culture-neutral edit form stays on it', async ({ page }) => {
+    await open(page, '/wadmin/widgets');
+    const href = (await page.locator('a[href*="/wadmin/widgets/edit/"]').first().getAttribute('href'))!;
+    await open(page, href);
+    await pickLanguage(page, 'fr-ca', /^fr/i);
+    await expect(page).toHaveURL(/\/wadmin\/widgets\/edit\//);
   });
 
   test('the zone editor of an untranslated page offers to translate it', async ({ page }) => {
