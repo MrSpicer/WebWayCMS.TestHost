@@ -1,5 +1,11 @@
-﻿<!DOCTYPE html>
-<html lang="en">
+﻿@{
+    // The page's language (the request culture), as the CMS's own fallback layout does.
+    var lang = System.Globalization.CultureInfo.CurrentUICulture.Name;
+    if (string.IsNullOrEmpty(lang))
+        lang = "en";
+}
+<!DOCTYPE html>
+<html lang="@lang">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />

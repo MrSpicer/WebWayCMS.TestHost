@@ -5,7 +5,9 @@
     "hostnames": ["localhost"],
     "cultures": [
       { "culture": "en-us", "default": true },
-      { "culture": "fr-ca" }
+      { "culture": "fr-ca" },
+      { "culture": "es" },
+      { "culture": "zh-hans", "public": false }
     ],
     "defaultPageLayout": "@seed:c5ed0000-0000-4000-8000-000000000101"
   },

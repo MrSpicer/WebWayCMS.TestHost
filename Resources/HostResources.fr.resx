@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Answer" xml:space="preserve">
+    <value>Réponse</value>
+  </data>
+  <data name="Configured Page" xml:space="preserve">
+    <value>Page configurée</value>
+  </data>
+  <data name="Default segment" xml:space="preserve">
+    <value>Segment par défaut</value>
+  </data>
+  <data name="Every topic this question is about." xml:space="preserve">
+    <value>Tous les thèmes dont traite cette question.</value>
+  </data>
+  <data name="FAQ" xml:space="preserve">
+    <value>FAQ</value>
+  </data>
+  <data name="FAQ Topic" xml:space="preserve">
+    <value>Thème de FAQ</value>
+  </data>
+  <data name="FAQ Topics" xml:space="preserve">
+    <value>Thèmes de FAQ</value>
+  </data>
+  <data name="FAQs" xml:space="preserve">
+    <value>FAQ</value>
+  </data>
+  <data name="Helpfulness Rating" xml:space="preserve">
+    <value>Note d’utilité</value>
+  </data>
+  <data name="Host Test" xml:space="preserve">
+    <value>Test de l’hôte</value>
+  </data>
+  <data name="Icon Picker" xml:space="preserve">
+    <value>Sélecteur d’icône</value>
+  </data>
+  <data name="New FAQ" xml:space="preserve">
+    <value>Nouvelle FAQ</value>
+  </data>
+  <data name="New FAQ Topic" xml:space="preserve">
+    <value>Nouveau thème de FAQ</value>
+  </data>
+  <data name="New Segment" xml:space="preserve">
+    <value>Nouveau segment</value>
+  </data>
+  <data name="Page Test Hub" xml:space="preserve">
+    <value>Accueil des tests de pages</value>
+  </data>
+  <data name="Page Tests" xml:space="preserve">
+    <value>Tests de pages</value>
+  </data>
+  <data name="Question" xml:space="preserve">
+    <value>Question</value>
+  </data>
+  <data name="Segment" xml:space="preserve">
+    <value>Segment</value>
+  </data>
+  <data name="Segments" xml:space="preserve">
+    <value>Segments</value>
+  </data>
+  <data name="Star Rating" xml:space="preserve">
+    <value>Note en étoiles</value>
+  </data>
+  <data name="The FAQ topic this question belongs to." xml:space="preserve">
+    <value>Le thème de FAQ auquel appartient cette question.</value>
+  </data>
+  <data name="Topic" xml:space="preserve">
+    <value>Thème</value>
+  </data>
+  <data name="Topics" xml:space="preserve">
+    <value>Thèmes</value>
+  </data>
+  <data name="Zero-to-five editorial helpfulness signal." xml:space="preserve">
+    <value>Note d’utilité éditoriale, de zéro à cinq.</value>
+  </data>
+  <data name="Zone Showcase Page" xml:space="preserve">
+    <value>Page de démonstration des zones</value>
+  </data>
+</root>

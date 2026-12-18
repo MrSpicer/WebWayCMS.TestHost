@@ -60,7 +60,8 @@ test.describe('FAQ topics (host containment)', () => {
     await expect(rows).toHaveCount(faqTopics.length);
     for (const topic of faqTopics) {
       const row = rows.filter({ has: page.locator('td', { hasText: new RegExp(`^${topic.slug}$`) }) });
-      await expect(row.locator('td').first()).toHaveText(topic.title);
+      // The title link, not the whole cell: an open editor adds a presence tag ("You editing") beside it.
+      await expect(row.locator('a.admin-list-title')).toHaveText(topic.title);
       await expect(row.getByTestId('faq-topic-count')).toHaveText(String(faqs.filter((f) => f.topic === topic.slug).length));
       // The delete confirm names the FAQs that go with the topic.
       await expect(row.locator('[data-delete-trigger]')).toHaveAttribute('data-delete-descendants', String(faqs.filter((f) => f.topic === topic.slug).length));

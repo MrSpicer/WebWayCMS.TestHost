@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Answer" xml:space="preserve">
+    <value>答案</value>
+  </data>
+  <data name="Configured Page" xml:space="preserve">
+    <value>已配置页面</value>
+  </data>
+  <data name="Default segment" xml:space="preserve">
+    <value>默认细分</value>
+  </data>
+  <data name="Every topic this question is about." xml:space="preserve">
+    <value>此问题涉及的所有主题。</value>
+  </data>
+  <data name="FAQ" xml:space="preserve">
+    <value>常见问题</value>
+  </data>
+  <data name="FAQ Topic" xml:space="preserve">
+    <value>常见问题主题</value>
+  </data>
+  <data name="FAQ Topics" xml:space="preserve">
+    <value>常见问题主题</value>
+  </data>
+  <data name="FAQs" xml:space="preserve">
+    <value>常见问题</value>
+  </data>
+  <data name="Helpfulness Rating" xml:space="preserve">
+    <value>有用性评分</value>
+  </data>
+  <data name="Host Test" xml:space="preserve">
+    <value>宿主测试</value>
+  </data>
+  <data name="Icon Picker" xml:space="preserve">
+    <value>图标选择器</value>
+  </data>
+  <data name="New FAQ" xml:space="preserve">
+    <value>新建常见问题</value>
+  </data>
+  <data name="New FAQ Topic" xml:space="preserve">
+    <value>新建常见问题主题</value>
+  </data>
+  <data name="New Segment" xml:space="preserve">
+    <value>新建细分</value>
+  </data>
+  <data name="Page Test Hub" xml:space="preserve">
+    <value>页面测试中心</value>
+  </data>
+  <data name="Page Tests" xml:space="preserve">
+    <value>页面测试</value>
+  </data>
+  <data name="Question" xml:space="preserve">
+    <value>问题</value>
+  </data>
+  <data name="Segment" xml:space="preserve">
+    <value>细分</value>
+  </data>
+  <data name="Segments" xml:space="preserve">
+    <value>细分</value>
+  </data>
+  <data name="Star Rating" xml:space="preserve">
+    <value>星级评分</value>
+  </data>
+  <data name="The FAQ topic this question belongs to." xml:space="preserve">
+    <value>此问题所属的常见问题主题。</value>
+  </data>
+  <data name="Topic" xml:space="preserve">
+    <value>主题</value>
+  </data>
+  <data name="Topics" xml:space="preserve">
+    <value>主题</value>
+  </data>
+  <data name="Zero-to-five editorial helpfulness signal." xml:space="preserve">
+    <value>编辑给出的有用性评分，从零到五。</value>
+  </data>
+  <data name="Zone Showcase Page" xml:space="preserve">
+    <value>区域展示页面</value>
+  </data>
+</root>

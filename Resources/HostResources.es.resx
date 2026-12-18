@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Answer" xml:space="preserve">
+    <value>Respuesta</value>
+  </data>
+  <data name="Configured Page" xml:space="preserve">
+    <value>Página configurada</value>
+  </data>
+  <data name="Default segment" xml:space="preserve">
+    <value>Segmento predeterminado</value>
+  </data>
+  <data name="Every topic this question is about." xml:space="preserve">
+    <value>Todos los temas que trata esta pregunta.</value>
+  </data>
+  <data name="FAQ" xml:space="preserve">
+    <value>Pregunta frecuente</value>
+  </data>
+  <data name="FAQ Topic" xml:space="preserve">
+    <value>Tema de preguntas frecuentes</value>
+  </data>
+  <data name="FAQ Topics" xml:space="preserve">
+    <value>Temas de preguntas frecuentes</value>
+  </data>
+  <data name="FAQs" xml:space="preserve">
+    <value>Preguntas frecuentes</value>
+  </data>
+  <data name="Helpfulness Rating" xml:space="preserve">
+    <value>Valoración de utilidad</value>
+  </data>
+  <data name="Host Test" xml:space="preserve">
+    <value>Prueba del host</value>
+  </data>
+  <data name="Icon Picker" xml:space="preserve">
+    <value>Selector de iconos</value>
+  </data>
+  <data name="New FAQ" xml:space="preserve">
+    <value>Nueva pregunta frecuente</value>
+  </data>
+  <data name="New FAQ Topic" xml:space="preserve">
+    <value>Nuevo tema de preguntas frecuentes</value>
+  </data>
+  <data name="New Segment" xml:space="preserve">
+    <value>Nuevo segmento</value>
+  </data>
+  <data name="Page Test Hub" xml:space="preserve">
+    <value>Índice de pruebas de páginas</value>
+  </data>
+  <data name="Page Tests" xml:space="preserve">
+    <value>Pruebas de páginas</value>
+  </data>
+  <data name="Question" xml:space="preserve">
+    <value>Pregunta</value>
+  </data>
+  <data name="Segment" xml:space="preserve">
+    <value>Segmento</value>
+  </data>
+  <data name="Segments" xml:space="preserve">
+    <value>Segmentos</value>
+  </data>
+  <data name="Star Rating" xml:space="preserve">
+    <value>Valoración con estrellas</value>
+  </data>
+  <data name="The FAQ topic this question belongs to." xml:space="preserve">
+    <value>El tema de preguntas frecuentes al que pertenece esta pregunta.</value>
+  </data>
+  <data name="Topic" xml:space="preserve">
+    <value>Tema</value>
+  </data>
+  <data name="Topics" xml:space="preserve">
+    <value>Temas</value>
+  </data>
+  <data name="Zero-to-five editorial helpfulness signal." xml:space="preserve">
+    <value>Indicador editorial de utilidad, de cero a cinco.</value>
+  </data>
+  <data name="Zone Showcase Page" xml:space="preserve">
+    <value>Página de muestra de zonas</value>
+  </data>
+</root>
