@@ -4,6 +4,7 @@ using WebWayCMS.Interfaces;
 using WebWayCMS.Logging;
 
 using WebWayCMS.Data.Services.Variants;
+using WebWayCMS.Services.ContentWriting;
 using WebWayCMS.Services.Variants;
 using WebWayCMS.TestHost.Data;
 using WebWayCMS.TestHost.Diagnostics;
@@ -15,9 +16,9 @@ using WebWayCMS.TestHost.ViewComponents;
 var builder = WebApplication.CreateBuilder(args);
 
 // Split-host demo: WEBWAYCMS_DEPLOYMENT_MODE=rendering boots this host in rendering-only mode
-// (AddWebWayCmsRendering/UseWebWayCmsRendering) against the same database — no admin surface, no
-// content seeding, no MCP. It serves the public site the admin host publishes; its caches
-// invalidate when the admin host's publishes bump the shared cache-generation stamp.
+// (AddWebWayCmsRendering/UseWebWayCmsRendering) against the same database — no admin surface, no MCP. It serves
+// the public site the admin host publishes; its caches invalidate when the admin host's publishes bump the shared
+// cache-generation stamp. (A host that leaves the admin out of its build altogether: KernelHost/.)
 var renderingOnly = string.Equals(
     builder.Configuration["WEBWAYCMS_DEPLOYMENT_MODE"], "rendering", StringComparison.OrdinalIgnoreCase);
 
@@ -56,16 +57,18 @@ builder.Services.AddScoped<IRoutableViewComponent>(sp => sp.GetRequiredService<F
 builder.Services.AddScoped<FaqTopicViewComponent>();
 builder.Services.AddScoped<IRoutableViewComponent>(sp => sp.GetRequiredService<FaqTopicViewComponent>());
 
+// How each host content type is written (both modes), and its admin screens and MCP tools (admin mode only).
+builder.Services.AddContentWriteHandler<FaqModel>();
+builder.Services.AddContentWriteHandler<FaqTopicModel>();
+builder.Services.AddContentWriteHandler<SegmentModel>();
+
 if (!renderingOnly)
 {
-    builder.Services.AddScoped<FaqModel>();
-    builder.Services.AddScoped<IAdminCrudHandler>(sp => sp.GetRequiredService<FaqModel>());
-    builder.Services.AddScoped<FaqTopicModel>();
-    builder.Services.AddScoped<IAdminCrudHandler>(sp => sp.GetRequiredService<FaqTopicModel>());
-    builder.Services.AddScoped<SegmentModel>();
-    builder.Services.AddScoped<IAdminCrudHandler>(sp => sp.GetRequiredService<SegmentModel>());
+    builder.Services.AddAdminCrudHandler<FaqAdminHandler>();
+    builder.Services.AddAdminCrudHandler<FaqTopicAdminHandler>();
+    builder.Services.AddAdminCrudHandler<SegmentAdminHandler>();
     // The segment axis beside the free language axis in the admin variant switcher.
-    builder.Services.AddScoped<IAdminVariantAxis, SegmentAdminVariantAxis>();
+    builder.Services.AddScoped<IContentVariantAxis, SegmentAdminVariantAxis>();
 }
 
 builder.Host.UseCmsSerilog();
@@ -107,7 +110,7 @@ else
 if (renderingOnly)
 {
     // Applies migrations and configures the middleware pipeline + dynamic page routing, but no admin
-    // controllers, no role/admin-user or content seeding, and no MCP endpoint.
+    // controllers and no MCP endpoint.
     app.UseWebWayCmsRendering();
 }
 else

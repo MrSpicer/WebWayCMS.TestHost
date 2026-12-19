@@ -6,18 +6,15 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <UserSecretsId>c9b5010a-16d9-46a5-bfdd-570327ae5743</UserSecretsId>
     <!-- The Playwright suite (e2e/) is a separate Node project: keep its node_modules and .ts files
-         out of the build and publish. -->
-    <DefaultItemExcludes>$(DefaultItemExcludes);e2e/**</DefaultItemExcludes>
+         out of the build and publish. KernelHost/ is a host project of its own. -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);e2e/**;KernelHost/**</DefaultItemExcludes>
   </PropertyGroup>
 
   <ItemGroup>
     <!-- Reference the CMS libraries directly from source so the host fully builds and
-         debugs against them (step-into). The umbrella project transitively references
-         every WebWayCMS.* library. -->
+         debugs against them (step-into). The metapackage references the
+         kernel and every module; each module registers itself. -->
     <ProjectReference Include="../WebWayCMS/WebWayCMS.csproj" />
-    <!-- The built-in content widgets (Content Block, Layout, Page Navigation, Image, Article). Self-registering:
-         the reference is all it takes; the CMS discovers its module at startup. -->
-    <ProjectReference Include="../WebWayCMS.Widgets/WebWayCMS.Widgets.csproj" />
     <!-- Version comes from the repo-root Directory.Packages.props (Central Package Management).
          Optional: pick up .cshtml branding edits without a rebuild in Development. -->
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Razor.RuntimeCompilation" />

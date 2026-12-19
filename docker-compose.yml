@@ -50,7 +50,7 @@ services:
     restart: unless-stopped
 
   # Rendering-only host against the same database (WEBWAYCMS_DEPLOYMENT_MODE=rendering, see
-  # Program.cs): no admin surface, no seeding, no MCP. It serves the public site the admin host
+  # Program.cs): no admin surface, no MCP. It serves the public site the admin host
   # publishes; its caches invalidate when the admin host's publishes bump the shared
   # cache-generation stamp.
   rendering:
@@ -79,6 +79,32 @@ services:
         condition: service_started
     healthcheck:
       # The CMS readiness endpoint: 200 once the host is listening and the shared database answers.
+      test: ["CMD", "wget", "-qO-", "http://localhost:8080/healthz/ready"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+    restart: unless-stopped
+
+  # The smallest host: WebWayCMS.Kernel alone (KernelHost/), with no accounts, admin or MCP assembly in the image. It has
+  # its own database on the same server, which it creates, so it also shows a first boot without an admin host.
+  kernel:
+    build:
+      context: ../
+      dockerfile: WebWayCMS.TestHost/Dockerfile
+      args:
+        PROJECT: KernelHost/KernelHost.csproj
+        ENTRY: KernelHost.dll
+    ports:
+      - "45855:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      PublicUrl__BaseUrl: http://localhost:45855
+      ConnectionStrings__DefaultConnection: Host=db;Port=5432;Database=kernel-host;Username=integration-host;Password=integration-host
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
       test: ["CMD", "wget", "-qO-", "http://localhost:8080/healthz/ready"]
       interval: 5s
       timeout: 5s

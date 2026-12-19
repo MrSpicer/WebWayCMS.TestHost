@@ -4,8 +4,8 @@ The integration host for WebWayCMS: a small site that consumes the CMS the way a
 exercises it end to end. It adds its own content types, widgets, form components, page types and
 code routes. On boot it seeds a complete test site, which the [Playwright suite](#playwright-suite)
 in `e2e/` checks. It lives as a submodule at `WebWayCMS.TestHost/` in the CMS repo and builds the CMS
-libraries from source through **project references** (`../WebWayCMS/WebWayCMS.csproj`, plus
-`../WebWayCMS.Widgets/WebWayCMS.Widgets.csproj` for the built-in content widgets its seeded pages use). No package
+libraries from source through a **project reference** to the metapackage (`../WebWayCMS/WebWayCMS.csproj`). `KernelHost/`
+is a second, minimal host on `WebWayCMS.Kernel` alone. No package
 feed or packing step is needed.
 
 ## Quick start
@@ -20,7 +20,7 @@ Run these from the **CMS repo root**:
 ```
 
 `StartIntegrationHost.sh` builds the image from the repo root (`Dockerfile`) and starts
-`docker-compose.yml`. It polls both hosts until they answer 200, then leaves the stack running and
+`docker-compose.yml`. It polls all three hosts until they answer 200, then leaves the stack running and
 prints the admin credentials. If anything fails it dumps the compose logs and tears the stack down.
 By default every start is a **fresh database**. The seeded fixtures and the Playwright suite assume
 one, so pass `-p` only when you deliberately want to keep existing data.
@@ -35,13 +35,14 @@ All compose values are hardcoded; this is a throwaway test stack.
 | Service | URL / port | What it is |
 |---|---|---|
 | `web` | `http://localhost:45847` | Full / admin mode (`AddWebWayCms` + `UseWebWayCms`): admin UI at `/wadmin`, JSON content seeding, MCP at `/mcp` |
-| `rendering` | `http://localhost:45854` | Rendering-only mode (`WEBWAYCMS_DEPLOYMENT_MODE=rendering` → `AddWebWayCmsRendering` + `UseWebWayCmsRendering`), on the **same database**: no admin, no seeding, no MCP. It sees the admin host's publishes through the shared cache-generation stamp, within one poll interval (5 s) |
+| `rendering` | `http://localhost:45854` | Rendering-only mode (`WEBWAYCMS_DEPLOYMENT_MODE=rendering` → `AddWebWayCmsRendering` + `UseWebWayCmsRendering`), on the **same database**: no admin, no MCP. It sees the admin host's publishes through the shared cache-generation stamp, within one poll interval (5 s) |
+| `kernel` | `http://localhost:45855` | `KernelHost/`: `WebWayCMS.Kernel` alone, on its own database `kernel-host` on the same server. No accounts, admin or MCP assembly is in its image; it creates its tables and serves the seeded Home page |
 | `db` | `localhost:16196` → 5432 | `postgres:18-alpine`, database/user/password `integration-host`, volume `integration-host_pgdata` |
 | `smtp4dev` | `http://localhost:45852` (UI + REST API), SMTP `localhost:45853` | Mail catcher, see [Email](#email) |
 
-Both hosts run as `Production`, with `PublicUrl__BaseUrl` set to their own URL. Their healthcheck is
+All hosts run as `Production`, with `PublicUrl__BaseUrl` set to their own URL. Their healthcheck is
 `/healthz/ready`. `rendering` starts only after `web` is healthy, so the two never run EF migrations
-against the database at the same time. Both raise the Identity rate limit to 100 requests per minute
+against the database at the same time. `web` and `rendering` raise the Identity rate limit to 100 requests per minute
 (`AuthRateLimiting__PermitLimit`; the CMS default is 5) so the e2e account flows fit.
 
 ## Accounts, MCP and CKEditor
@@ -100,7 +101,8 @@ All of this lives in this project, with no CMS source changes (`Program.cs`):
   segment type `segments` (`SegmentDTO`), registered by
   `AddContentType`. The schema is in the host migrations context `MySiteMigrationsDbContext`
   (`Migrations/…_AddFaqs`, history table `__EFMigrationsHistory_MySite`), which is migrated after the CMS's.
-  The admin handlers are `FaqModel`/`FaqTopicModel` (admin mode only), with custom index/upsert views in
+  `FaqModel`/`FaqTopicModel` write them (both modes) and `FaqAdminHandler`/`FaqTopicAdminHandler` are their
+  admin screens (admin mode only), with custom index/upsert views in
   `Views/AdminFaq/`; `SegmentModel`/`Views/AdminSegment/` is the segment axis's own CRUD. Its migration is
   `Migrations/…_AddSegments`.
 - **Relations:** an FAQ sits under a topic by one containment (`FaqUpsertViewModel.FaqTopicId`) and also
@@ -123,7 +125,7 @@ All of this lives in this project, with no CMS source changes (`Program.cs`):
 - **View overrides:** the public site is **Bootstrap**. `Views/Shared/_Layout.cshtml` defines the layout,
   with a `RouteNavigation` navbar and the `Footer` layout zone (owned by the CMS seed's **Default** page layout, the
   site default). The host shadows the CMS's
-  `RouteNavigation/view.default` and every `Layout/view.*` (from the `WebWayCMS.Widgets` package) with Bootstrap versions (host views outrank
+  `RouteNavigation/view.default` and every `Layout/view.*` with Bootstrap versions (host views outrank
   the RCL). The admin navbar is unaffected, because it renders `admin.Navbar`.
 
 **`GET /_diag/extensibility`** (admin host; the rendering host has no admin handler registry, so `handler_in_registry` fails there) runs 10 checks that the wiring works, and should report 10/10:

@@ -124,7 +124,7 @@ public sealed class ExtensibilityDiagnostics
         {
             var registry = sp.GetRequiredService<IAdminHandlerRegistry>();
             var handler = registry.GetHandler("faqs");
-            return handler is FaqModel
+            return handler is FaqAdminHandler
                 ? new CheckResult("handler_in_registry", true, handler.GetType().Name)
                 : new CheckResult("handler_in_registry", false, $"GetHandler(\"faqs\") = {handler?.GetType().Name ?? "null"}");
         }

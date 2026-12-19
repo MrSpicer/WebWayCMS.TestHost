@@ -14,6 +14,8 @@ FROM node:24-bookworm-slim AS node
 RUN npm install -g sass
 
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+# The host to publish: this one, or KernelHost/KernelHost.csproj (see docker-compose.yml).
+ARG PROJECT=Integration-Host.csproj
 WORKDIR /src
 
 # Node + the global Dart Sass install (puts node/npm/npx/sass on PATH).
@@ -33,10 +35,12 @@ RUN printf '%s\n' \
 # Publish the host (builds the referenced CMS projects from source). Package versions
 # come from the repo-root Directory.Packages.props copied in above.
 RUN --mount=type=cache,id=nuget,target=/root/.nuget/packages \
-    dotnet publish WebWayCMS.TestHost/Integration-Host.csproj -c Release -o /app/publish
+    dotnet publish WebWayCMS.TestHost/$PROJECT -c Release -o /app/publish
 
 # Runtime stage — Alpine for smaller image size
 FROM mcr.microsoft.com/dotnet/aspnet:10.0-alpine AS runtime
+ARG ENTRY=Integration-Host.dll
+ENV ENTRY=$ENTRY
 WORKDIR /app
 
 # ICU libraries for .NET globalization (dates, strings, etc.)
@@ -50,4 +54,4 @@ COPY --from=build /app/publish .
 
 USER app
 EXPOSE 8080
-ENTRYPOINT ["dotnet", "Integration-Host.dll"]
+ENTRYPOINT ["sh", "-c", "exec dotnet $ENTRY"]
