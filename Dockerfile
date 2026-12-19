@@ -14,7 +14,7 @@ FROM node:24-bookworm-slim AS node
 RUN npm install -g sass
 
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
-# The host to publish: this one, or KernelHost/KernelHost.csproj (see docker-compose.yml).
+# The host to publish: this one, KernelHost/KernelHost.csproj or MinimalHost/MinimalHost.csproj (see docker-compose.yml).
 ARG PROJECT=Integration-Host.csproj
 WORKDIR /src
 

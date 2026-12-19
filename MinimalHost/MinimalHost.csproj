@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <!-- The TestHost's public site on the fewest packages that render it: the kernel and the three modules whose widgets its
+       pages use. No accounts, admin or MCP server. It compiles the TestHost's own sources, so there is one copy of the site. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- The TestHost's names: its layouts link Integration-Host.styles.css, and HostResources names its resource in full. -->
+    <AssemblyName>Integration-Host</AssemblyName>
+    <RootNamespace>Integration-Host</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../WebWayCMS.Kernel/WebWayCMS.Kernel.csproj" />
+    <ProjectReference Include="../../WebWayCMS.Articles/WebWayCMS.Articles.csproj" />
+    <ProjectReference Include="../../WebWayCMS.ContentBlocks/WebWayCMS.ContentBlocks.csproj" />
+    <ProjectReference Include="../../WebWayCMS.Media/WebWayCMS.Media.csproj" />
+  </ItemGroup>
+
+  <!-- The site, without its admin screens, migrations and seed files: the admin host owns the database. -->
+  <ItemGroup>
+    <Compile Include="../HostResources.cs;../SiteHostSetup.cs" LinkBase="" />
+    <Compile Include="../Controllers/**/*.cs" LinkBase="Controllers" />
+    <Compile Include="../Data/**/*.cs" Exclude="../Data/MySiteMigrationsDbContext.cs" LinkBase="Data" />
+    <Compile Include="../Models/**/*.cs" Exclude="../Models/**/*AdminHandler.cs" LinkBase="Models" />
+    <Compile Include="../Pages/**/*.cs" LinkBase="Pages" />
+    <Compile Include="../Variants/SegmentVariantResolver.cs" LinkBase="Variants" />
+    <Compile Include="../ViewComponents/**/*.cs" LinkBase="ViewComponents" />
+    <EmbeddedResource Include="../Resources/**/*.resx" LinkBase="Resources" />
+    <Content Include="../Views/**/*" Exclude="../Views/Admin*/**" LinkBase="Views" />
+    <Content Include="../wwwroot/**/*" LinkBase="wwwroot" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

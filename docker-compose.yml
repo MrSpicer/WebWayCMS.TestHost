@@ -86,6 +86,40 @@ services:
       start_period: 60s
     restart: unless-stopped
 
+  # The same site on the fewest packages that render it (MinimalHost/): the kernel, Articles, ContentBlocks and Media, with
+  # no accounts, admin or MCP server assembly in the image. It shares the admin host's database and only renders it: the
+  # admin host migrates, registers and seeds, so every startup step that writes is skipped.
+  minimal:
+    build:
+      context: ../
+      dockerfile: WebWayCMS.TestHost/Dockerfile
+      args:
+        PROJECT: MinimalHost/MinimalHost.csproj
+    ports:
+      - "45856:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      PublicUrl__BaseUrl: http://localhost:45856
+      ConnectionStrings__DefaultConnection: Host=db;Port=5432;Database=integration-host;Username=integration-host;Password=integration-host
+      WEBWAYCMS_SKIP_MIGRATIONS: "true"
+      WEBWAYCMS_SKIP_DEFAULTSITE: "true"
+      WEBWAYCMS_SKIP_DEFAULTCONTENTTYPES: "true"
+      WEBWAYCMS_SKIP_DEFAULTWIDGETS: "true"
+      WEBWAYCMS_SKIP_DEFAULTPAGECONTROLLERS: "true"
+      WEBWAYCMS_SKIP_DEFAULTFORMCOMPONENTS: "true"
+      WEBWAYCMS_SKIP_CODEBASEDROUTES: "true"
+      WEBWAYCMS_SKIP_CONTENTSEED: "true"
+    depends_on:
+      web:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8080/healthz/ready"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+    restart: unless-stopped
+
   # The smallest host: WebWayCMS.Kernel alone (KernelHost/), with no accounts, admin or MCP assembly in the image. It has
   # its own database on the same server, which it creates, so it also shows a first boot without an admin host.
   kernel:

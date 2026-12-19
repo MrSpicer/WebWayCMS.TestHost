@@ -6,8 +6,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <UserSecretsId>c9b5010a-16d9-46a5-bfdd-570327ae5743</UserSecretsId>
     <!-- The Playwright suite (e2e/) is a separate Node project: keep its node_modules and .ts files
-         out of the build and publish. KernelHost/ is a host project of its own. -->
-    <DefaultItemExcludes>$(DefaultItemExcludes);e2e/**;KernelHost/**</DefaultItemExcludes>
+         out of the build and publish. KernelHost/ and MinimalHost/ are host projects of their own. -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);e2e/**;KernelHost/**;MinimalHost/**</DefaultItemExcludes>
   </PropertyGroup>
 
   <ItemGroup>

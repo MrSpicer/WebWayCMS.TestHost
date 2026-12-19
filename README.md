@@ -5,7 +5,7 @@ exercises it end to end. It adds its own content types, widgets, form components
 code routes. On boot it seeds a complete test site, which the [Playwright suite](#playwright-suite)
 in `e2e/` checks. It lives as a submodule at `WebWayCMS.TestHost/` in the CMS repo and builds the CMS
 libraries from source through a **project reference** to the metapackage (`../WebWayCMS/WebWayCMS.csproj`). `KernelHost/`
-is a second, minimal host on `WebWayCMS.Kernel` alone. No package
+is a second host on `WebWayCMS.Kernel` alone, and `MinimalHost/` renders this same site on the fewest packages. No package
 feed or packing step is needed.
 
 ## Quick start
@@ -15,17 +15,17 @@ Run these from the **CMS repo root**:
 ```bash
 ./scripts/StartIntegrationHost.sh          # tear down any existing stack + its DB volume, build, start, wait for 200
 ./scripts/StartIntegrationHost.sh -p       # (--persist) keep the existing DB volume
-./scripts/StartIntegrationHost.sh -u       # (--update) rebuild + redeploy only web/rendering of a running stack
+./scripts/StartIntegrationHost.sh -u       # (--update) rebuild + redeploy only web/rendering/minimal of a running stack
 ./scripts/TearDownIntegrationhost.sh       # stop + remove the stack and the DB volume (-p keeps the volume)
 ```
 
 `StartIntegrationHost.sh` builds the image from the repo root (`Dockerfile`) and starts
-`docker-compose.yml`. It polls all three hosts until they answer 200, then leaves the stack running and
+`docker-compose.yml`. It polls all four hosts until they answer 200, then leaves the stack running and
 prints the admin credentials. If anything fails it dumps the compose logs and tears the stack down.
 By default every start is a **fresh database**. The seeded fixtures and the Playwright suite assume
 one, so pass `-p` only when you deliberately want to keep existing data.
 For a faster restart after a code change, `-u` (`--update`, implies `-p`) rebuilds the image and
-recreates only the `web` container, then `rendering` once `web` is healthy; postgres, smtp4dev and the
+recreates only the `web` container, then `rendering` and `minimal` once `web` is healthy; postgres, smtp4dev and the
 data are left alone (it fails if the stack is not running, and an unchanged image recreates nothing).
 
 ## Hosts and ports
@@ -36,12 +36,13 @@ All compose values are hardcoded; this is a throwaway test stack.
 |---|---|---|
 | `web` | `http://localhost:45847` | Full / admin mode (`AddWebWayCms` + `UseWebWayCms`): admin UI at `/wadmin`, JSON content seeding, MCP at `/mcp` |
 | `rendering` | `http://localhost:45854` | Rendering-only mode (`WEBWAYCMS_DEPLOYMENT_MODE=rendering` → `AddWebWayCmsRendering` + `UseWebWayCmsRendering`), on the **same database**: no admin, no MCP. It sees the admin host's publishes through the shared cache-generation stamp, within one poll interval (5 s) |
+| `minimal` | `http://localhost:45856` | `MinimalHost/`: this site, rendering-only, on the **same database**, built on `WebWayCMS.Kernel` plus the modules its pages use (`Articles`, `ContentBlocks`, `Media`). No accounts, admin or MCP server assembly is in its image. It compiles this project's public sources (registrations shared through `SiteHostSetup`), and skips migrations, registrations and seeding (`WEBWAYCMS_SKIP_*`), which `web` does |
 | `kernel` | `http://localhost:45855` | `KernelHost/`: `WebWayCMS.Kernel` alone, on its own database `kernel-host` on the same server. No accounts, admin or MCP assembly is in its image; it creates its tables and serves the seeded Home page |
 | `db` | `localhost:16196` → 5432 | `postgres:18-alpine`, database/user/password `integration-host`, volume `integration-host_pgdata` |
 | `smtp4dev` | `http://localhost:45852` (UI + REST API), SMTP `localhost:45853` | Mail catcher, see [Email](#email) |
 
 All hosts run as `Production`, with `PublicUrl__BaseUrl` set to their own URL. Their healthcheck is
-`/healthz/ready`. `rendering` starts only after `web` is healthy, so the two never run EF migrations
+`/healthz/ready`. `rendering` and `minimal` start only after `web` is healthy, so no two hosts run EF migrations
 against the database at the same time. `web` and `rendering` raise the Identity rate limit to 100 requests per minute
 (`AuthRateLimiting__PermitLimit`; the CMS default is 5) so the e2e account flows fit.
 
@@ -415,6 +416,7 @@ named `e2e-…` / `a-e2e-<reverse timestamp>-…` so each run's users stay on th
 | `code-test.spec.ts` | The `[CmsRoute]` code routes under `/code-test` |
 | `media.spec.ts` | `/media/{sha256}/{fileName}` serving and caching of the seeded image |
 | `security.spec.ts` | Default CSP and security headers, and the zone editor's edit markup |
+| `minimal-host.spec.ts` | The `minimal` host (`MINIMAL_URL`): the same pages as the rendering host, and no admin, account pages or MCP |
 | `mcp.spec.ts` | MCP smoke over streamable HTTP: the seed token accepted, a bad one refused, the tool surface |
 | `admin.spec.ts` | Admin lists for the seeded content and the `faq-test` draft preview (as the seeded admin) |
 | `relations.spec.ts` | Children panels (article list → articles, FAQ topic → FAQs) and the delete-confirm counts |
