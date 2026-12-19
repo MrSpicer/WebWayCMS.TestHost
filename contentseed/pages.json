@@ -2,7 +2,8 @@
   "site": {
     "id": "517e0000-0000-4000-8000-000000000001",
     "name": "WebWayCMS Integration Host",
-    "hostnames": ["localhost"],
+    "default": true,
+    "hostnames": ["localhost", "127.0.0.1"],
     "cultures": [
       { "culture": "en-us", "default": true },
       { "culture": "fr-ca" },

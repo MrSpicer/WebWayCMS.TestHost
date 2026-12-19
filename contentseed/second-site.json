@@ -1,0 +1,75 @@
+{
+  "site": {
+    "id": "517e0000-0000-4000-8000-000000000002",
+    "name": "Second Site",
+    "hostnames": [
+      {
+        "name": "second.localhost",
+        "kind": "Public"
+      },
+      {
+        "name": "admin.second.localhost",
+        "kind": "Admin"
+      }
+    ],
+    "cultures": [
+      {
+        "culture": "en-us",
+        "default": true
+      }
+    ],
+    "defaultPageLayout": "@seed:c5ed0000-0000-4000-8000-000000000101"
+  },
+  "items": [
+    {
+      "id": "99999999-0000-4000-8000-000000000001",
+      "contentType": "pages",
+      "publish": true,
+      "fields": {
+        "title": "Second Site FAQ",
+        "slug": "faq-test",
+        "controllerName": "GenericPage",
+        "viewName": "Default",
+        "configurationJson": "{}"
+      }
+    },
+    {
+      "id": "99999999-0000-4000-8000-000000000002",
+      "contentType": "pages",
+      "publish": true,
+      "fields": {
+        "title": "Second Site Only",
+        "slug": "second-only",
+        "controllerName": "GenericPage",
+        "viewName": "Default",
+        "configurationJson": "{}"
+      }
+    },
+    {
+      "id": "99999999-0000-4000-8000-000000000011",
+      "contentType": "contentzoneitems",
+      "zone": {
+        "page": "@seed:c5ed0000-0000-4000-8000-000000000002",
+        "slot": "Main"
+      },
+      "fields": {
+        "componentName": "RichText",
+        "componentPropertiesJson": "{\"Content\":\"<p>Welcome to the second site.</p>\"}",
+        "isActive": true
+      }
+    },
+    {
+      "id": "99999999-0000-4000-8000-000000000012",
+      "contentType": "contentzoneitems",
+      "zone": {
+        "page": "@seed:99999999-0000-4000-8000-000000000001",
+        "slot": "Main"
+      },
+      "fields": {
+        "componentName": "RichText",
+        "componentPropertiesJson": "{\"Content\":\"<p>The second site has its own page here.</p>\"}",
+        "isActive": true
+      }
+    }
+  ]
+}

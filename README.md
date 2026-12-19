@@ -143,7 +143,8 @@ providers:
 | File | Provider | Contents |
 |---|---|---|
 | `Fixtures/faqs.contentseed.json` | embedded resource (`.contentseed.json` suffix) | 2 `faqtopics` + 7 `faqs` items |
-| `contentseed/pages.json` | disk folder (`ContentSeed:Path` defaults to `contentseed`) | the site (`site` block: id `517e0000-…-000000000001`, host `localhost`, cultures `en-us` (default) + `fr-ca`, `defaultPageLayout` = the CMS's Default layout) and 10 `pages` items |
+| `contentseed/pages.json` | disk folder (`ContentSeed:Path` defaults to `contentseed`) | the site (`site` block: id `517e0000-…-000000000001`, host names `localhost` and `127.0.0.1`, cultures `en-us` (default) + `fr-ca`, `defaultPageLayout` = the CMS's Default layout) and 10 `pages` items |
+| `contentseed/second-site.json` | disk folder | a second site in the same database: host names `second.localhost` (`Public`) and `admin.second.localhost` (`Admin`), a `/faq-test` of its own, `/second-only`, and a welcome text on its Home |
 | `contentseed/content.json` | disk folder | 4 `contentblocks`, 1 `images` (`@media:media/test-pattern.png`), 1 `articlelists` + 2 `articles` |
 | `contentseed/zones.json` | disk folder | zone items (`zone` locators) filling every page's zones and the Default layout's `Footer`, see below |
 | `contentseed/layouts.json` | disk folder | the **Wide** `pagelayouts` item (`_LayoutWide`) and a `RichText` "Seeded wide banner" in its `Banner` zone |
@@ -154,7 +155,12 @@ The CMS's own pages (Home `/`, the `/wadmin` Dashboard, `/wadmin/users`, `/wadmi
 CMS's seed file, not these.
 
 Seed-id ranges: `11111111-…` FAQs, `22222222-…` pages, `33333333-…` other content, `44444444-…` zone items,
-`55555555-…` FAQ topics, `77777777-…` page layouts, `88888888-…` segments, `a1a1a1a1-…` French variant items.
+`55555555-…` FAQ topics, `77777777-…` page layouts, `88888888-…` segments, `a1a1a1a1-…` French variant items, `99999999-…` the second site.
+
+Because the second site sets its host names' kinds, the stack serves `/wadmin`, the account pages and MCP only on
+declared names that are not `Public`: `localhost`, `127.0.0.1` and `admin.second.localhost`. Any other name shows the
+default site without them. Reach the second site with `curl -H 'Host: second.localhost' http://localhost:45847/`, or in a
+browser at `http://second.localhost:45847/`.
 
 FAQ topics `general` and `billing` (both published) are the host's `faqtopics` content type. Each FAQ
 names its topic with `"faqTopicId": "@seed:5555…"`, a containment relation
@@ -417,6 +423,7 @@ named `e2e-…` / `a-e2e-<reverse timestamp>-…` so each run's users stay on th
 | `media.spec.ts` | `/media/{sha256}/{fileName}` serving and caching of the seeded image |
 | `security.spec.ts` | Default CSP and security headers, and the zone editor's edit markup |
 | `minimal-host.spec.ts` | The `minimal` host (`MINIMAL_URL`): the same pages as the rendering host, and no admin, account pages or MCP |
+| `sites.spec.ts` | Two sites in one database: each host name's Home, one URL on both sites, no content across them (public, MCP), an undeclared name, and the admin paths on `Public` / `Admin` names |
 | `mcp.spec.ts` | MCP smoke over streamable HTTP: the seed token accepted, a bad one refused, the tool surface |
 | `admin.spec.ts` | Admin lists for the seeded content and the `faq-test` draft preview (as the seeded admin) |
 | `relations.spec.ts` | Children panels (article list → articles, FAQ topic → FAQs) and the delete-confirm counts |
