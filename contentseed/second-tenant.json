@@ -1,0 +1,64 @@
+{
+  "tenant": {
+    "id": "7e4a0000-0000-4000-8000-000000000002",
+    "name": "Second Tenant",
+    "connectionString": "ConnectionStrings:SecondTenant"
+  },
+  "site": {
+    "id": "517e0000-0000-4000-8000-000000000003",
+    "name": "Second Tenant Site",
+    "tenant": "7e4a0000-0000-4000-8000-000000000002",
+    "hostnames": [
+      {
+        "name": "tenant.localhost",
+        "kind": "Both"
+      }
+    ],
+    "cultures": [
+      {
+        "culture": "en-us",
+        "default": true
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "bbbbbbbb-0000-4000-8000-000000000001",
+      "contentType": "pages",
+      "publish": true,
+      "fields": {
+        "title": "Second Tenant FAQ",
+        "slug": "faq-test",
+        "controllerName": "GenericPage",
+        "viewName": "Default",
+        "configurationJson": "{}"
+      }
+    },
+    {
+      "id": "bbbbbbbb-0000-4000-8000-000000000011",
+      "contentType": "contentzoneitems",
+      "zone": {
+        "page": "@seed:c5ed0000-0000-4000-8000-000000000002",
+        "slot": "Main"
+      },
+      "fields": {
+        "componentName": "RichText",
+        "componentPropertiesJson": "{\"Content\": \"<p>Welcome to the second tenant.</p>\"}",
+        "isActive": true
+      }
+    },
+    {
+      "id": "bbbbbbbb-0000-4000-8000-000000000012",
+      "contentType": "contentzoneitems",
+      "zone": {
+        "page": "@seed:bbbbbbbb-0000-4000-8000-000000000001",
+        "slot": "Main"
+      },
+      "fields": {
+        "componentName": "RichText",
+        "componentPropertiesJson": "{\"Content\": \"<p>The second tenant has its own page here.</p>\"}",
+        "isActive": true
+      }
+    }
+  ]
+}

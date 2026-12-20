@@ -15,6 +15,8 @@ services:
       # Account-email and MCP links are built on this, never on the request's Host header (required in Production).
       PublicUrl__BaseUrl: http://localhost:45847
       ConnectionStrings__DefaultConnection: Host=db;Port=5432;Database=integration-host;Username=integration-host;Password=integration-host
+      # The second tenant's own database, which the host creates (contentseed/second-tenant.json).
+      ConnectionStrings__SecondTenant: Host=db;Port=5432;Database=second-tenant;Username=integration-host;Password=integration-host
       AdminUser__Email: admin@example.com
       AdminUser__Password: XKX%aeOtKcte7jBcHn
       CKEditor__LicenseKey: ${CKEDITOR_LICENSE_KEY}
@@ -64,6 +66,7 @@ services:
       WEBWAYCMS_DEPLOYMENT_MODE: rendering
       PublicUrl__BaseUrl: http://localhost:45854
       ConnectionStrings__DefaultConnection: Host=db;Port=5432;Database=integration-host;Username=integration-host;Password=integration-host
+      ConnectionStrings__SecondTenant: Host=db;Port=5432;Database=second-tenant;Username=integration-host;Password=integration-host
       # The rendering host serves the public Identity pages too, so account emails go to the
       # same mail catcher.
       Smtp__Host: smtp4dev

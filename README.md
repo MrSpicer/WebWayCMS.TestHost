@@ -145,6 +145,7 @@ providers:
 | `Fixtures/faqs.contentseed.json` | embedded resource (`.contentseed.json` suffix) | 2 `faqtopics` + 7 `faqs` items |
 | `contentseed/pages.json` | disk folder (`ContentSeed:Path` defaults to `contentseed`) | the site (`site` block: id `517e0000-…-000000000001`, host names `localhost` and `127.0.0.1`, cultures `en-us` (default) + `fr-ca`, `defaultPageLayout` = the CMS's Default layout) and 10 `pages` items |
 | `contentseed/second-site.json` | disk folder | a second site in the same database: host names `second.localhost` (`Public`) and `admin.second.localhost` (`Admin`), a `/faq-test` of its own, `/second-only`, and a welcome text on its Home |
+| `contentseed/second-tenant.json` | disk folder | a second tenant with its own database, `second-tenant` on the same server (`ConnectionStrings:SecondTenant`), and its site: host name `tenant.localhost`, a page at `/faq-test` and text on Home (`e2e/tests/tenants.write.spec.ts`) |
 | `contentseed/content.json` | disk folder | 4 `contentblocks`, 1 `images` (`@media:media/test-pattern.png`), 1 `articlelists` + 2 `articles` |
 | `contentseed/zones.json` | disk folder | zone items (`zone` locators) filling every page's zones and the Default layout's `Footer`, see below |
 | `contentseed/layouts.json` | disk folder | the **Wide** `pagelayouts` item (`_LayoutWide`) and a `RichText` "Seeded wide banner" in its `Banner` zone |
@@ -155,10 +156,10 @@ The CMS's own pages (Home `/`, the `/wadmin` Dashboard, `/wadmin/users`, `/wadmi
 CMS's seed file, not these.
 
 Seed-id ranges: `11111111-…` FAQs, `22222222-…` pages, `33333333-…` other content, `44444444-…` zone items,
-`55555555-…` FAQ topics, `77777777-…` page layouts, `88888888-…` segments, `a1a1a1a1-…` French variant items, `99999999-…` the second site.
+`55555555-…` FAQ topics, `77777777-…` page layouts, `88888888-…` segments, `a1a1a1a1-…` French variant items, `99999999-…` the second site, `bbbbbbbb-…` the second tenant.
 
 Because the second site sets its host names' kinds, the stack serves `/wadmin`, the account pages and MCP only on
-declared names that are not `Public`: `localhost`, `127.0.0.1` and `admin.second.localhost`. Any other name shows the
+declared names that are not `Public`: `localhost`, `127.0.0.1`, `admin.second.localhost` and `tenant.localhost`. Any other name shows the
 default site without them. Reach the second site with `curl -H 'Host: second.localhost' http://localhost:45847/`, or in a
 browser at `http://second.localhost:45847/`.
 
