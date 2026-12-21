@@ -5,7 +5,7 @@ import { defineConfig, devices } from '@playwright/test';
  * `Fixtures/` renders through the host's views, so it must run against a stack booted on a FRESH
  * database (`./scripts/StartIntegrationHost.sh`, which drops the DB volume unless `-p` is passed).
  * Every test is read-only except the `*.write.spec.ts` files, which run in the `writes` project after
- * all read-only tests and sweep what they create, so the suite can be re-run against the same stack.
+ * all read-only tests, and the `*.exclusive.spec.ts` files, which run after those. Both sweep what they create, so the suite can be re-run against the same stack.
  * `account.write.spec.ts` reads the account emails from the stack's smtp4dev mail catcher
  * (`SMTP4DEV_URL`, default http://localhost:45852).
  */
@@ -27,7 +27,7 @@ export default defineConfig({
       name: 'chromium',
       use: { ...devices['Desktop Chrome'] },
       dependencies: ['setup'],
-      testIgnore: /\.write\.spec\.ts/,
+      testIgnore: /\.(write|exclusive)\.spec\.ts/,
     },
     // Specs that create, publish and delete content: only after every read-only spec, which asserts the
     // seeded state exactly (page lists, navbar), has finished.
@@ -36,6 +36,13 @@ export default defineConfig({
       use: { ...devices['Desktop Chrome'] },
       dependencies: ['chromium'],
       testMatch: /\.write\.spec\.ts/,
+    },
+    // Specs that put the installation in a state other specs assert it isn't in (a tenant that fails).
+    {
+      name: 'exclusive',
+      use: { ...devices['Desktop Chrome'] },
+      dependencies: ['writes'],
+      testMatch: /\.exclusive\.spec\.ts/,
     },
   ],
 });

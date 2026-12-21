@@ -15,17 +15,17 @@ Run these from the **CMS repo root**:
 ```bash
 ./scripts/StartIntegrationHost.sh          # tear down any existing stack + its DB volume, build, start, wait for 200
 ./scripts/StartIntegrationHost.sh -p       # (--persist) keep the existing DB volume
-./scripts/StartIntegrationHost.sh -u       # (--update) rebuild + redeploy only web/rendering/minimal of a running stack
+./scripts/StartIntegrationHost.sh -u       # (--update) rebuild + redeploy only web/rendering/minimal/isolated of a running stack
 ./scripts/TearDownIntegrationhost.sh       # stop + remove the stack and the DB volume (-p keeps the volume)
 ```
 
 `StartIntegrationHost.sh` builds the image from the repo root (`Dockerfile`) and starts
-`docker-compose.yml`. It polls all four hosts until they answer 200, then leaves the stack running and
+`docker-compose.yml`. It polls all five hosts until they answer 200, then leaves the stack running and
 prints the admin credentials. If anything fails it dumps the compose logs and tears the stack down.
 By default every start is a **fresh database**. The seeded fixtures and the Playwright suite assume
 one, so pass `-p` only when you deliberately want to keep existing data.
 For a faster restart after a code change, `-u` (`--update`, implies `-p`) rebuilds the image and
-recreates only the `web` container, then `rendering` and `minimal` once `web` is healthy; postgres, smtp4dev and the
+recreates only the `web` container, then `rendering`, `minimal` and `isolated` once `web` is healthy; postgres, smtp4dev and the
 data are left alone (it fails if the stack is not running, and an unchanged image recreates nothing).
 
 ## Hosts and ports
@@ -36,15 +36,22 @@ All compose values are hardcoded; this is a throwaway test stack.
 |---|---|---|
 | `web` | `http://localhost:45847` | Full / admin mode (`AddWebWayCms` + `UseWebWayCms`): admin UI at `/wadmin`, JSON content seeding, MCP at `/mcp` |
 | `rendering` | `http://localhost:45854` | Rendering-only mode (`WEBWAYCMS_DEPLOYMENT_MODE=rendering` → `AddWebWayCmsRendering` + `UseWebWayCmsRendering`), on the **same database**: no admin, no MCP. It sees the admin host's publishes through the shared cache-generation stamp, within one poll interval (5 s) |
-| `minimal` | `http://localhost:45856` | `MinimalHost/`: this site, rendering-only, on the **same database**, built on `WebWayCMS.Kernel` plus the modules its pages use (`Articles`, `ContentBlocks`, `Media`). No accounts, admin or MCP server assembly is in its image. It compiles this project's public sources (registrations shared through `SiteHostSetup`), and skips migrations, registrations and seeding (`WEBWAYCMS_SKIP_*`), which `web` does |
+| `minimal` | `http://localhost:45856` | `MinimalHost/`: this site, rendering-only, on the **same database**, built on `WebWayCMS.Kernel` plus the modules its pages use (`Articles`, `ContentBlocks`, `Media`). No accounts, admin or MCP server assembly is in its image. It compiles this project's public sources (registrations shared through `SiteHostSetup`), and prepares no database (`Tenancy__Provision=false`), which `web` does |
+| `isolated` | `http://tenant.localhost:45857` | The second tenant alone (`Tenancy__Mode=Isolated`): a rendering-only host that is given the database `second-tenant` and nothing else, neither the main database nor its certificate. Any other host name shows the same site, since it knows no other |
 | `kernel` | `http://localhost:45855` | `KernelHost/`: `WebWayCMS.Kernel` alone, on its own database `kernel-host` on the same server. No accounts, admin or MCP assembly is in its image; it creates its tables and serves the seeded Home page |
-| `db` | `localhost:16196` → 5432 | `postgres:18-alpine`, database/user/password `integration-host`, volume `integration-host_pgdata` |
+| `db` | `localhost:16196` → 5432 | `postgres:18-alpine`, database/user/password `integration-host`, volume `integration-host_pgdata`. On a fresh volume it also creates the database and user `second-tenant`; that user can't open the main database |
 | `smtp4dev` | `http://localhost:45852` (UI + REST API), SMTP `localhost:45853` | Mail catcher, see [Email](#email) |
 
 All hosts run as `Production`, with `PublicUrl__BaseUrl` set to their own URL. Their healthcheck is
-`/healthz/ready`. `rendering` and `minimal` start only after `web` is healthy, so no two hosts run EF migrations
+`/healthz/ready`. `rendering`, `minimal` and `isolated` start only after `web` is healthy, so no two hosts run EF migrations
 against the database at the same time. `web` and `rendering` raise the Identity rate limit to 100 requests per minute
 (`AuthRateLimiting__PermitLimit`; the CMS default is 5) so the e2e account flows fit.
+
+`certs/key-ring.pfx` (password `integration-host`) is a throwaway certificate that encrypts the Data Protection keys. The CMS
+requires one outside Development as soon as there is a second tenant, so `web`, `rendering` and `minimal` all get it. Never use it
+for a real host.
+
+A volume from before the `second-tenant` user existed (kept with `-p`) leaves that tenant unavailable. Start fresh once.
 
 ## Accounts, MCP and CKEditor
 
@@ -403,6 +410,8 @@ Projects (`playwright.config.ts`):
 - `chromium` runs every read-only spec.
 - `writes` runs the `*.write.spec.ts` specs only after all read-only specs pass, because the read-only
   ones assert the seeded state exactly.
+- `exclusive` runs the `*.exclusive.spec.ts` specs after the write specs: they make a tenant fail on purpose, which the
+  others assert never happens.
 
 The write specs either sweep what they create (titled `E2E …`) or put it back, so the suite can be
 re-run against the same stack. Specs that sweep by title run in parallel, so each uses its own prefix that no
@@ -424,6 +433,10 @@ named `e2e-…` / `a-e2e-<reverse timestamp>-…` so each run's users stay on th
 | `media.spec.ts` | `/media/{sha256}/{fileName}` serving and caching of the seeded image |
 | `security.spec.ts` | Default CSP and security headers, and the zone editor's edit markup |
 | `minimal-host.spec.ts` | The `minimal` host (`MINIMAL_URL`): the same pages as the rendering host, and no admin, account pages or MCP |
+| `tenants.write.spec.ts` | The second tenant: its content on the admin and rendering hosts and in its own database only, the refused `delete_site`, a rename and provisioning again |
+| `isolated-host.write.spec.ts` | The `isolated` host (`ISOLATED_URL`): the second tenant only, whatever the host name, no admin or account pages, and a publish, a setting and a new host name made on `web` seen within a poll |
+| `api-tokens.write.spec.ts` | A token limited to the second site on the account's API tokens page: refused on another site, its sites shown at `/wadmin/apitokens`, changed to every site, revoked |
+| `tenant-lifecycle.exclusive.spec.ts` | A tenant made over MCP with a wrong password: 503 on both hosts while every other site answers, then a new connection string creates its database and serves it at once; a second site of it served at once, and deleted with its content |
 | `sites.spec.ts` | Two sites in one database: each host name's Home, one URL on both sites, no content across them (public, MCP), an undeclared name, and the admin paths on `Public` / `Admin` names |
 | `mcp.spec.ts` | MCP smoke over streamable HTTP: the seed token accepted, a bad one refused, the tool surface |
 | `admin.spec.ts` | Admin lists for the seeded content and the `faq-test` draft preview (as the seeded admin) |
@@ -437,6 +450,7 @@ named `e2e-…` / `a-e2e-<reverse timestamp>-…` so each run's users stay on th
 | Variable | Default | Purpose |
 |---|---|---|
 | `BASE_URL` | `http://localhost:45847` | The stack under test |
+| `RENDERING_URL` / `MINIMAL_URL` / `ISOLATED_URL` | `http://localhost:45854` / `:45856` / `:45857` | The other hosts |
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` | the `docker-compose.yml` values | The seeded admin (`auth.setup.ts`, `users.write.spec.ts`, `mcp.spec.ts`) |
 | `MCP_APIKEY` | the compose seed token | Bearer token for `mcp.spec.ts` |
 | `SMTP4DEV_URL` | `http://localhost:45852` | The smtp4dev REST API the account and user specs read mail from |

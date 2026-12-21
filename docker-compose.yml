@@ -3,6 +3,13 @@
 # from the environment is CKEDITOR_LICENSE_KEY (a real licensed key that must not be
 # committed; StartIntegrationHost.sh reads it from the user-secret CKEditor:LicenseKey when
 # unset); empty leaves rich-text fields as plain textareas.
+
+# The Data Protection keys lie in the main database beside the second tenant's connection string, which they protect.
+# Every host on that database encrypts and reads them with this certificate (certs/key-ring.pfx, throwaway like the rest).
+x-key-ring: &key-ring
+  DataProtection__Certificates__0__Path: /etc/webwaycms/key-ring.pfx
+  DataProtection__Certificates__0__Password: integration-host
+
 services:
   web:
     build:
@@ -10,13 +17,16 @@ services:
       dockerfile: WebWayCMS.TestHost/Dockerfile
     ports:
       - "45847:8080"
+    volumes:
+      - ./certs/key-ring.pfx:/etc/webwaycms/key-ring.pfx:ro,z
     environment:
+      <<: *key-ring
       ASPNETCORE_ENVIRONMENT: Production
       # Account-email and MCP links are built on this, never on the request's Host header (required in Production).
       PublicUrl__BaseUrl: http://localhost:45847
       ConnectionStrings__DefaultConnection: Host=db;Port=5432;Database=integration-host;Username=integration-host;Password=integration-host
-      # The second tenant's own database, which the host creates (contentseed/second-tenant.json).
-      ConnectionStrings__SecondTenant: Host=db;Port=5432;Database=second-tenant;Username=integration-host;Password=integration-host
+      # The second tenant's own database (contentseed/second-tenant.json), opened with a role that can open no other.
+      ConnectionStrings__SecondTenant: Host=db;Port=5432;Database=second-tenant;Username=second-tenant;Password=second-tenant
       AdminUser__Email: admin@example.com
       AdminUser__Password: XKX%aeOtKcte7jBcHn
       CKEditor__LicenseKey: ${CKEDITOR_LICENSE_KEY}
@@ -61,12 +71,15 @@ services:
       dockerfile: WebWayCMS.TestHost/Dockerfile
     ports:
       - "45854:8080"
+    volumes:
+      - ./certs/key-ring.pfx:/etc/webwaycms/key-ring.pfx:ro,z
     environment:
+      <<: *key-ring
       ASPNETCORE_ENVIRONMENT: Production
       WEBWAYCMS_DEPLOYMENT_MODE: rendering
       PublicUrl__BaseUrl: http://localhost:45854
       ConnectionStrings__DefaultConnection: Host=db;Port=5432;Database=integration-host;Username=integration-host;Password=integration-host
-      ConnectionStrings__SecondTenant: Host=db;Port=5432;Database=second-tenant;Username=integration-host;Password=integration-host
+      ConnectionStrings__SecondTenant: Host=db;Port=5432;Database=second-tenant;Username=second-tenant;Password=second-tenant
       # The rendering host serves the public Identity pages too, so account emails go to the
       # same mail catcher.
       Smtp__Host: smtp4dev
@@ -91,7 +104,7 @@ services:
 
   # The same site on the fewest packages that render it (MinimalHost/): the kernel, Articles, ContentBlocks and Media, with
   # no accounts, admin or MCP server assembly in the image. It shares the admin host's database and only renders it: the
-  # admin host migrates, registers and seeds, so every startup step that writes is skipped.
+  # admin host migrates, registers and seeds, so this one prepares no database (Tenancy__Provision).
   minimal:
     build:
       context: ../
@@ -100,18 +113,43 @@ services:
         PROJECT: MinimalHost/MinimalHost.csproj
     ports:
       - "45856:8080"
+    volumes:
+      - ./certs/key-ring.pfx:/etc/webwaycms/key-ring.pfx:ro,z
     environment:
+      <<: *key-ring
       ASPNETCORE_ENVIRONMENT: Production
       PublicUrl__BaseUrl: http://localhost:45856
       ConnectionStrings__DefaultConnection: Host=db;Port=5432;Database=integration-host;Username=integration-host;Password=integration-host
-      WEBWAYCMS_SKIP_MIGRATIONS: "true"
-      WEBWAYCMS_SKIP_DEFAULTSITE: "true"
-      WEBWAYCMS_SKIP_DEFAULTCONTENTTYPES: "true"
-      WEBWAYCMS_SKIP_DEFAULTWIDGETS: "true"
-      WEBWAYCMS_SKIP_DEFAULTPAGECONTROLLERS: "true"
-      WEBWAYCMS_SKIP_DEFAULTFORMCOMPONENTS: "true"
-      WEBWAYCMS_SKIP_CODEBASEDROUTES: "true"
-      WEBWAYCMS_SKIP_CONTENTSEED: "true"
+      Tenancy__Provision: "false"
+    depends_on:
+      web:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8080/healthz/ready"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+    restart: unless-stopped
+
+  # The second tenant on a host of its own (Tenancy__Mode=Isolated): it is given that tenant's database and nothing else, not
+  # the main database, its connection string or its certificate, and it serves only that tenant's site.
+  isolated:
+    build:
+      context: ../
+      dockerfile: WebWayCMS.TestHost/Dockerfile
+    ports:
+      - "45857:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      WEBWAYCMS_DEPLOYMENT_MODE: rendering
+      PublicUrl__BaseUrl: http://tenant.localhost:45857
+      # Empty: the image's appsettings.json names the main database for a host run outside Docker.
+      ConnectionStrings__DefaultConnection: ""
+      ConnectionStrings__SecondTenant: ""
+      Tenancy__Mode: Isolated
+      Tenancy__Tenants__0__TenantId: 7e4a0000-0000-4000-8000-000000000002
+      Tenancy__Tenants__0__ConnectionString: Host=db;Port=5432;Database=second-tenant;Username=second-tenant;Password=second-tenant
     depends_on:
       web:
         condition: service_healthy
@@ -161,6 +199,9 @@ services:
       POSTGRES_PASSWORD: integration-host
     volumes:
       - integration-host_pgdata:/var/lib/postgresql
+    configs:
+      - source: second-tenant-database
+        target: /docker-entrypoint-initdb.d/second-tenant.sql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U integration-host"]
       interval: 10s
@@ -179,3 +220,11 @@ services:
 
 volumes:
   integration-host_pgdata:
+
+configs:
+  # Runs once, on a fresh volume. The main database is closed to the role.
+  second-tenant-database:
+    content: |
+      CREATE ROLE "second-tenant" LOGIN PASSWORD 'second-tenant';
+      CREATE DATABASE "second-tenant" OWNER "second-tenant";
+      REVOKE CONNECT ON DATABASE "integration-host", "postgres", "template1" FROM PUBLIC;
