@@ -6,7 +6,7 @@
     var header = new AdminPageHeaderModel("FAQ Topics")
     {
         Crumbs = [new AdminCrumb("FAQs", Url.Action("Index", "AdminContent", new { contentType = "faqs" })!)],
-        NewUrl = newUrl,
+        NewUrl = newUrl, NewContentType = "faqtopics",
         NewLabel = "New Topic",
     };
 }
@@ -16,7 +16,7 @@
 <div class="container is-fluid admin-page-body">
         @if (!Model.Topics.Any())
         {
-            <partial name="_EmptyState" model='new EmptyStateModel("fa-tags", "No FAQ topics yet") { Subtitle = "Create a topic, then put FAQs under it.", CreateUrl = newUrl, CreateLabel = "New Topic" }' />
+            <partial name="_EmptyState" model='new EmptyStateModel("fa-tags", "No FAQ topics yet") { Subtitle = "Create a topic, then put FAQs under it.", CreateContentType = "faqtopics", CreateUrl = newUrl, CreateLabel = "New Topic" }' />
         }
         else
         {
