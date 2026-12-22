@@ -6,7 +6,7 @@
     var newUrl = Url.Action("Create", "AdminContent", new { contentType = "segments" })!;
 }
 
-<partial name="_AdminPageHeader" model='new AdminPageHeaderModel("Segments") { NewUrl = newUrl, NewLabel = "New Segment" }' />
+<partial name="_AdminPageHeader" model='new AdminPageHeaderModel("Segments") { NewUrl = newUrl, NewContentType = "segments", NewLabel = "New Segment" }' />
 
 <div class="container is-fluid admin-page-body">
     @if (Model.Segments.Count == 0)

@@ -6,7 +6,7 @@
     var topicsUrl = Url.Action("Index", "AdminContent", new { contentType = "faqtopics" })!;
     var header = new AdminPageHeaderModel("FAQs")
     {
-        NewUrl = newUrl,
+        NewUrl = newUrl, NewContentType = "faqs",
         NewLabel = "New FAQ",
         Actions = @<a href="@topicsUrl" class="button is-small">
                        <span class="icon"><i class="fas fa-tags" aria-hidden="true"></i></span>
@@ -21,7 +21,7 @@
 
         @if (!Model.Faqs.Any())
         {
-            <partial name="_EmptyState" model='new EmptyStateModel("fa-question-circle", "No FAQs yet") { Subtitle = "Create your first frequently asked question.", CreateUrl = newUrl, CreateLabel = "New FAQ" }' />
+            <partial name="_EmptyState" model='new EmptyStateModel("fa-question-circle", "No FAQs yet") { Subtitle = "Create your first frequently asked question.", CreateContentType = "faqs", CreateUrl = newUrl, CreateLabel = "New FAQ" }' />
         }
         else
         {
