@@ -1,0 +1,19 @@
+body[data-theme="worked"] {
+  background: rgb(250, 250, 245);
+  color: rgb(34, 34, 34);
+}
+
+.worked-header {
+  padding: 1rem;
+  border-bottom: 2px solid rgb(120, 90, 200);
+}
+
+.worked-brand {
+  font-weight: 700;
+  color: rgb(120, 90, 200);
+  text-decoration: none;
+}
+
+.worked-main {
+  padding: 1rem;
+}

@@ -7,7 +7,7 @@
     <UserSecretsId>c9b5010a-16d9-46a5-bfdd-570327ae5743</UserSecretsId>
     <!-- The Playwright suite (e2e/) is a separate Node project: keep its node_modules and .ts files
          out of the build and publish. KernelHost/ and MinimalHost/ are host projects of their own. -->
-    <DefaultItemExcludes>$(DefaultItemExcludes);e2e/**;KernelHost/**;MinimalHost/**</DefaultItemExcludes>
+    <DefaultItemExcludes>$(DefaultItemExcludes);e2e/**;KernelHost/**;MinimalHost/**;WebWayCMS.TestHost.Theme/**</DefaultItemExcludes>
   </PropertyGroup>
 
   <ItemGroup>
@@ -15,6 +15,7 @@
          debugs against them (step-into). The metapackage references the
          kernel and every module; each module registers itself. -->
     <ProjectReference Include="../WebWayCMS/WebWayCMS.csproj" />
+    <ProjectReference Include="WebWayCMS.TestHost.Theme/WebWayCMS.TestHost.Theme.csproj" />
     <!-- Version comes from the repo-root Directory.Packages.props (Central Package Management).
          Optional: pick up .cshtml branding edits without a rebuild in Development. -->
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Razor.RuntimeCompilation" />

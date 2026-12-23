@@ -15,6 +15,7 @@
     <ProjectReference Include="../../WebWayCMS.Articles/WebWayCMS.Articles.csproj" />
     <ProjectReference Include="../../WebWayCMS.ContentBlocks/WebWayCMS.ContentBlocks.csproj" />
     <ProjectReference Include="../../WebWayCMS.Media/WebWayCMS.Media.csproj" />
+    <ProjectReference Include="../WebWayCMS.TestHost.Theme/WebWayCMS.TestHost.Theme.csproj" />
   </ItemGroup>
 
   <!-- The site, without its admin screens, migrations and seed files: the admin host owns the database. -->
