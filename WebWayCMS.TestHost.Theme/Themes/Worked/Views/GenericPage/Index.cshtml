@@ -1,0 +1,6 @@
+@model WebWayCMS.Controllers.GenericPageConfiguration
+
+<div class="worked-page" data-theme-page="worked">
+    @* The second site's page layout keeps its Main zone; only the page wrapper is themed. *@
+    @await Component.InvokeAsync("ContentZone", new { zoneName = "Main" })
+</div>

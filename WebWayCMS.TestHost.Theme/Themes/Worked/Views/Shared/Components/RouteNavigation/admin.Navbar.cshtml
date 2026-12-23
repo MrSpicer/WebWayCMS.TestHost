@@ -1,0 +1,23 @@
+@using WebWayCMS.Models.CMSRoute
+@model RouteNavigationViewModel
+
+<span class="navbar-item theme-worked-admin" data-theme-admin="worked">Worked admin</span>
+@foreach (var item in Model.Items)
+{
+    await RenderNavItem(item);
+}
+
+@functions {
+    async Task RenderNavItem(RouteNavigationItem item)
+    {
+        var currentPath = (Context.Request.Path.Value ?? "").TrimEnd('/');
+        var isCurrent = string.Equals(currentPath, item.Path.TrimEnd('/'), StringComparison.OrdinalIgnoreCase);
+
+        <a class="navbar-item" href="@item.Path"
+           aria-current="@(isCurrent ? "page" : null)">@item.Title</a>
+        @foreach (var child in item.Children)
+        {
+            await RenderNavItem(child);
+        }
+    }
+}

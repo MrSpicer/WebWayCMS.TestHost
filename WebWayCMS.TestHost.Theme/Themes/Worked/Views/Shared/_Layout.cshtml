@@ -1,0 +1,30 @@
+@{
+    var lang = System.Globalization.CultureInfo.CurrentUICulture.Name;
+    if (string.IsNullOrEmpty(lang))
+        lang = "en";
+}
+<!DOCTYPE html>
+<html lang="@lang">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    @await RenderSectionAsync("Meta", required: false)
+    <cms-page-head title-suffix=" - Worked Theme" />
+    <link rel="stylesheet" href="~/_content/WebWayCMS.TestHost.Theme/css/theme.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body data-theme="worked">
+    <header class="worked-header">
+        <a href="/" class="worked-brand">Worked Theme</a>
+    </header>
+    @* Reserved for the consent banner widget (stage D3). *@
+    @await Component.InvokeAsync("ContentZone", new { zoneName = "ConsentBanner", layout = true })
+    <main role="main" class="worked-main">
+        @RenderBody()
+    </main>
+    <footer class="worked-footer">
+        @await Component.InvokeAsync("ContentZone", new { zoneName = "Footer", layout = true })
+    </footer>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

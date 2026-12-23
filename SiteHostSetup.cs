@@ -21,6 +21,7 @@ public static class SiteHostSetup
     public static void AddSiteContent(IWebWayCmsBuilder cms)
     {
         cms.AddApplicationAssembly(typeof(FaqDTO).Assembly);
+        cms.AddTheme(typeof(WebWayCMS.TestHost.Theme.ThemeMarker).Assembly);
         cms.AddMappingProfile(new FaqMappingProfile());
         cms.AddMappingProfile(new SegmentMappingProfile());
         cms.AddContentType<FaqDTO>("faqs");
