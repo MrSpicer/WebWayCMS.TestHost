@@ -25,6 +25,10 @@ void ConfigureCms(IWebWayCmsBuilder cms)
 {
     SiteHostSetup.AddSiteContent(cms);
     cms.AddMigrationsContext<MySiteMigrationsDbContext>("__EFMigrationsHistory_MySite");
+    cms.AddCookie(new WebWayCMS.Cookies.CookieDeclaration(
+        SegmentVariantResolver.CookieName, "Selects a content segment for previewing.", null, WebWayCMS.Cookies.CookieCategory.Preferences));
+    cms.AddCookie(new WebWayCMS.Cookies.CookieDeclaration(
+        "ww_test_statistics", "Records a test statistics cookie.", null, WebWayCMS.Cookies.CookieCategory.Statistics));
 }
 
 if (renderingOnly)
@@ -63,6 +67,10 @@ app.MapGet("/_diag/extensibility", (IServiceProvider services, CancellationToken
 
 // The worked-example segment module's entry point: pick a segment (a segments node id, or empty to clear) for this
 // browser. The read chain then prefers that segment's versions, falling back to the unsegmented content.
+app.MapGet("/_diag/consent-statistics.js", () => Results.Text("window.__consentStatisticsLoaded = true;", "text/javascript"));
+app.MapGet("/_diag/consent-marketing.js", () => Results.Text("window.__consentMarketingLoaded = true;", "text/javascript"));
+app.MapGet("/_diag/consent-frame", () => Results.Content("<!doctype html><title>Consent frame</title><p>Consent frame</p>", "text/html"));
+
 app.MapGet("/_diag/segment", (string? value, HttpContext http) =>
 {
     if (string.IsNullOrWhiteSpace(value))

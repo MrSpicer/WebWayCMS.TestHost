@@ -1,0 +1,8 @@
+@{
+    ViewData["Title"] = "Privacy";
+}
+<h1 class="title is-5" data-testid="privacy-title">Privacy</h1>
+@await Component.InvokeAsync("ContentZone", new { zoneName = "Main" })
+<script type="text/plain" data-consent-category="statistics" data-consent-src="/_diag/consent-statistics.js"></script>
+<script type="text/plain" data-consent-category="marketing" data-consent-src="/_diag/consent-marketing.js"></script>
+<iframe data-consent-category="marketing" data-consent-src="/_diag/consent-frame" data-testid="consent-frame" title="Consent frame"></iframe>

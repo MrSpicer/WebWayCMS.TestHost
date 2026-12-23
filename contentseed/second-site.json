@@ -71,6 +71,44 @@
         "componentPropertiesJson": "{\"Content\":\"<p>The second site has its own page here.</p>\"}",
         "isActive": true
       }
+    },
+    {
+      "id": "99999999-0000-4000-8000-000000000021",
+      "contentType": "contentzoneitems",
+      "zone": {
+        "layout": "@seed:c5ed0000-0000-4000-8000-000000000101",
+        "slot": "ConsentBanner"
+      },
+      "fields": {
+        "componentName": "ConsentBanner",
+        "componentPropertiesJson": "{}",
+        "isActive": true
+      }
+    },
+    {
+      "id": "99999999-0000-4000-8000-000000000003",
+      "contentType": "pages",
+      "publish": true,
+      "fields": {
+        "title": "Privacy",
+        "slug": "privacy",
+        "controllerName": "GenericPage",
+        "viewName": "Privacy",
+        "configurationJson": "{}"
+      }
+    },
+    {
+      "id": "99999999-0000-4000-8000-000000000013",
+      "contentType": "contentzoneitems",
+      "zone": {
+        "page": "@seed:99999999-0000-4000-8000-000000000003",
+        "slot": "Main"
+      },
+      "fields": {
+        "componentName": "CookieList",
+        "componentPropertiesJson": "{}",
+        "isActive": true
+      }
     }
   ]
 }
