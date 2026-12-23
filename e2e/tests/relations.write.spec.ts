@@ -202,7 +202,7 @@ test('routes: a modal-added Explicit route, a parent rename rewriting the child 
   await expectStatus(page, '/e2e-other/intro/deep', 200);
   await open(page, '/wadmin/pages');
   const message = await confirmDelete(page, `${PREFIX}Other`);
-  expect(message).toBe(`Delete "${PREFIX}Other" and its 2 child pages? This cannot be undone.`);
+  expect(message).toBe(`Move "${PREFIX}Other" and its 2 child pages to the recycle bin? They can be restored from there.`);
   await expect(page.locator('.notification.is-success')).toContainText('2 item(s)');
   for (const url of ['/e2e-other', '/e2e-other/intro', '/e2e-other/intro/deep']) await expectStatus(page, url, 404);
   await open(page, '/wadmin/pages');

@@ -33,8 +33,9 @@ test.describe('admin (seeded content)', () => {
     await open(page, '/wadmin/pages');
     const titles = (await page.locator('a.admin-list-title').allTextContents()).map((t) => t.trim());
     // Home (/), the /wadmin Dashboard and the /wadmin/users and /wadmin/roles pages come from the CMS's own seed file (cms-pages.contentseed.json),
-    // and /wadmin/logs from the WebWayCMS.Widgets package's seed (widgets-pages.contentseed.json), not the TestHost's.
-    expect(titles.sort()).toEqual([...pages.map((p) => p.title), 'Home', 'Dashboard', 'Users', 'Roles', 'Logs'].sort());
+    // /wadmin/logs from the WebWayCMS.Widgets package's seed (widgets-pages.contentseed.json) and /wadmin/recycle-bin from
+    // the Admin package's, not the TestHost's.
+    expect(titles.sort()).toEqual([...pages.map((p) => p.title), 'Home', 'Dashboard', 'Users', 'Roles', 'Logs', 'Recycle bin'].sort());
   });
 
   test('/wadmin/articlelists lists Test Articles, which lists both articles', async ({ page }) => {
