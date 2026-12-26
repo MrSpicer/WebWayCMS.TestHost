@@ -8,6 +8,7 @@
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <ProjectReference Include="../../WebWayCMS.Core/WebWayCMS.Core.csproj" />
+    <ProjectReference Include="../../WebWayCMS.Presentation/WebWayCMS.Presentation.csproj" />
     <EmbeddedResource Include="theme.json" LogicalName="theme.json" />
   </ItemGroup>
 </Project>

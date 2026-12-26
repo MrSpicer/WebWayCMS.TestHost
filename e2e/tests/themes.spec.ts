@@ -4,6 +4,7 @@ import { McpClient } from '../support/mcp';
 
 const BASE_URL = process.env.BASE_URL ?? 'http://localhost:45847';
 const RENDERING_URL = process.env.RENDERING_URL ?? 'http://localhost:45854';
+const MINIMAL_URL = process.env.MINIMAL_URL ?? 'http://localhost:45856';
 
 const on = (host: string, baseURL = BASE_URL) => playwrightRequest.newContext({ baseURL, extraHTTPHeaders: { Host: host } });
 
@@ -35,6 +36,20 @@ test.describe('themes (read-only)', () => {
       expect(html).toMatch(/WebWayCMS\.TestHost\.Theme\/css\/account\.[^"']+\.css/);
     } finally {
       await context.dispose();
+    }
+  });
+
+  test('a host with Themes:Ignore=Public renders the same site without its theme', async () => {
+    const ignoring = await on('second.localhost', MINIMAL_URL);
+    try {
+      const response = await ignoring.get('/');
+      expect(response.status()).toBe(200);
+      const html = await response.text();
+      expect(html).toContain('Welcome to the second site.');
+      expect(html).not.toContain('data-theme="worked"');
+      expect(html).not.toContain('data-theme-page="worked"');
+    } finally {
+      await ignoring.dispose();
     }
   });
 

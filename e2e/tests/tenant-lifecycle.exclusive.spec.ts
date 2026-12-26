@@ -6,8 +6,15 @@ import { McpClient } from '../support/mcp';
 // off at the end (there is no tool that deletes one).
 const BASE_URL = process.env.BASE_URL ?? 'http://localhost:45847';
 const RENDERING_URL = process.env.RENDERING_URL ?? 'http://localhost:45854';
+const ISOLATED_URL = process.env.ISOLATED_URL ?? 'http://localhost:45857';
+const SECOND_TENANT_ID = '7e4a0000-0000-4000-8000-000000000002';
 // The rendering host reads the catalog's stamp every 5 seconds.
 const POLL = { timeout: 30_000, intervals: [1_000] };
+// An isolated host doesn't poll a disabled tenant: it sees it active again within a minute.
+const MINUTE_POLL = { timeout: 90_000, intervals: [1_000] };
+
+// In order: the last test turns off the tenant that the first one checks is still served.
+test.describe.configure({ mode: 'default' });
 
 const connection = (database: string, password = 'integration-host') =>
   `Host=db;Port=5432;Database=${database};Username=integration-host;Password=${password}`;
@@ -67,4 +74,25 @@ test('a tenant whose database fails takes only itself out, and comes back with a
     await mcp.raw('set_tenant_state', { id: tenant.id, state: 'Disabled' });
     await Promise.all(contexts.map((context) => context.dispose()));
   }
+});
+
+// The isolated host has only that tenant's own database to learn it from.
+test('a disabled tenant is not served by an isolated host either, until it is on again', async () => {
+  test.setTimeout(240_000);
+  const main = await playwrightRequest.newContext({ baseURL: BASE_URL });
+  const isolated = await playwrightRequest.newContext({ baseURL: ISOLATED_URL, extraHTTPHeaders: { Host: 'tenant.localhost' } });
+  const mcp = await new McpClient(main).open();
+  const status = async (path = '/') => (await isolated.get(path)).status();
+  try {
+    expect(await status()).toBe(200);
+    await mcp.call('set_tenant_state', { id: SECOND_TENANT_ID, state: 'Disabled' });
+    await expect.poll(() => status(), MINUTE_POLL).toBe(503);
+    expect(await status('/faq-test')).toBe(503);
+    expect(await status('/healthz/ready')).toBe(200);
+  } finally {
+    await mcp.raw('set_tenant_state', { id: SECOND_TENANT_ID, state: 'Active' });
+  }
+  await expect.poll(() => status(), MINUTE_POLL).toBe(200);
+  expect(await (await isolated.get('/')).text()).toContain('Welcome to the second tenant.');
+  await Promise.all([main.dispose(), isolated.dispose()]);
 });

@@ -121,6 +121,8 @@ services:
       PublicUrl__BaseUrl: http://localhost:45856
       ConnectionStrings__DefaultConnection: Host=db;Port=5432;Database=integration-host;Username=integration-host;Password=integration-host
       Tenancy__Provision: "false"
+      # Shows Themes:Ignore: the second site has a public theme on the other hosts and none here.
+      Themes__Ignore: Public
     depends_on:
       web:
         condition: service_healthy

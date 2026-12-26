@@ -9,7 +9,8 @@ import { GUID } from '../support/seed';
 
 // The recycle bin: a delete moves content there, a restore brings it back as unpublished drafts, a purge deletes it for
 // good. Everything this spec makes is titled "E2E Bin …" (slugs e2e-bin-…) and swept, live or binned, before and after,
-// so the suite stays re-runnable on the same stack. It never empties the bin: other write specs run alongside it.
+// so the suite stays re-runnable on the same stack. It never empties the bin (recycle-bin.exclusive.spec.ts does): other
+// write specs run alongside it.
 test.use({ storageState: ADMIN_STATE });
 test.describe.configure({ mode: 'serial' });
 
@@ -76,13 +77,23 @@ async function createPage(title: string, slug: string, parentId?: string): Promi
   return id;
 }
 
-/** Adds a RichText widget to the page's Main zone through the zone editor's API, as a draft of the page. */
+/** Adds a RichText widget to the page's Main zone, as a draft of the page. */
 async function addWidget(page: Page, pageId: string, text: string): Promise<void> {
+  await addComponent(page, pageId, 'RichText', { Content: `<p>${text}</p>` });
+}
+
+/** Adds a widget to the page's Main zone through the zone editor's API, as a draft of the page. */
+async function addComponent(
+  page: Page, pageId: string, componentName: string, properties: Record<string, unknown>, metadata: Record<string, unknown> = {},
+): Promise<void> {
   await open(page, `/wadmin/contentzones/page/${pageId}`);
   const token = await page.locator('meta[name="csrf-token"]').getAttribute('content');
   const response = await page.request.post('/api/contentzones/items', {
     headers: { RequestVerificationToken: token! },
-    data: { componentName: 'RichText', parentPageNodeId: pageId, slotName: 'Main', componentPropertiesJson: JSON.stringify({ Content: `<p>${text}</p>` }) },
+    data: {
+      componentName, parentPageNodeId: pageId, slotName: 'Main',
+      componentPropertiesJson: JSON.stringify(properties), metadataJson: JSON.stringify(metadata),
+    },
   });
   expect(response.status(), await response.text()).toBe(200);
 }
@@ -182,6 +193,24 @@ test('a page with child pages and widgets goes to the bin whole, and comes back 
   await mcp.call('publish_content', { contentType: 'pages', nodeId: child });
   expect(await (await api.get('/e2e-bin-parent')).text()).toContain(`${PREFIX}widget`);
   expect(await status('/e2e-bin-parent/e2e-bin-child')).toBe(200);
+});
+
+test("a widget's own route goes with its page, and comes back once it is published again", async ({ page }) => {
+  const lists = (await mcp.call('list_content', { contentType: 'articlelists', take: 200 })).items as { id: string; title: string }[];
+  const listId = lists.find((l) => l.title === 'Test Articles')!.id;
+  const id = await createPage(`${PREFIX}Articles`, 'e2e-bin-articles');
+  await addComponent(page, id, 'Article', { ArticleListId: listId, MaxItems: 10, SortOrder: 'newest' }, { DisplayMode: 'List' });
+  await mcp.call('publish_content', { contentType: 'pages', nodeId: id });
+  const article = '/e2e-bin-articles/' + /href="\/e2e-bin-articles\/([^"]+)"/.exec(await (await api.get('/e2e-bin-articles')).text())![1];
+  expect(await status(article)).toBe(200);
+
+  await mcp.call('delete_content', { contentType: 'pages', id });
+  expect(await status(article)).toBe(404);
+
+  await mcp.call('restore_deleted_content', { entryId: (await entryOf(`${PREFIX}Articles`)).entryId });
+  expect(await status(article)).toBe(404);
+  await mcp.call('publish_content', { contentType: 'pages', nodeId: id });
+  expect(await status(article)).toBe(200);
 });
 
 test('a slug taken while the page was in the bin gets a suffix', async ({ page }) => {
