@@ -18,8 +18,11 @@ test.describe('cookie consent (read-only)', () => {
     expect(gatedRequests).toEqual([]);
 
     // A page that is rendered is sent in chunks; one from the output cache has a length.
-    const cached = await page.reload();
-    expect(cached!.headers()['content-length'], 'the reload comes from the cache').toBeDefined();
+    // A change elsewhere can empty the cache in between, so it may take another reload.
+    await expect(async () => {
+      const cached = await page.reload();
+      expect(cached!.headers()['content-length'], 'the reload comes from the cache').toBeDefined();
+    }).toPass({ timeout: 20_000 });
     await expect(banner).toBeVisible();
     expect(await page.evaluate(() => (window as any).__consentStatisticsLoaded)).toBeUndefined();
     expect(await page.evaluate(() => (window as any).__consentMarketingLoaded)).toBeUndefined();

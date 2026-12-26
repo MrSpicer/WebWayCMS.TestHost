@@ -82,7 +82,8 @@ test.describe('themes (write)', () => {
     const rendering = await playwrightRequest.newContext({ baseURL: RENDERING_URL, extraHTTPHeaders: { Host: 'localhost' } });
     const themed = async () => (await (await rendering.get('/')).text()).includes('data-theme="worked"');
     try {
-      expect(await themed()).toBe(false);
+      // The rendering host may still show the theme the test before this one had on for a moment.
+      await expect.poll(themed, { timeout: 20_000 }).toBe(false);
       await withMainThemes({ publicTheme: 'Worked', adminTheme: '' }, async () => {
         await expect.poll(themed, { timeout: 20_000 }).toBe(true);
       });
