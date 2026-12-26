@@ -17,7 +17,9 @@ test.describe('cookie consent (read-only)', () => {
     expect(await page.locator('[data-testid="consent-frame"]').getAttribute('src')).toBeNull();
     expect(gatedRequests).toEqual([]);
 
-    await page.reload();
+    // A page that is rendered is sent in chunks; one from the output cache has a length.
+    const cached = await page.reload();
+    expect(cached!.headers()['content-length'], 'the reload comes from the cache').toBeDefined();
     await expect(banner).toBeVisible();
     expect(await page.evaluate(() => (window as any).__consentStatisticsLoaded)).toBeUndefined();
     expect(await page.evaluate(() => (window as any).__consentMarketingLoaded)).toBeUndefined();
