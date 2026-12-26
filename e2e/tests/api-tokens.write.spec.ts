@@ -49,3 +49,29 @@ test('a token works on the sites chosen for it, which can be changed', async ({ 
   await row.getByRole('button', { name: 'Revoke' }).click();
   await expect.poll(() => initialize('localhost', token!)).toBe(401);
 });
+
+test('an admin changes the sites of a token', async ({ page }) => {
+  const name = `e2e admin ${Date.now()}`;
+  await open(page, PAGE);
+  await page.locator('input[name="Name"]').fill(name);
+  await page.getByRole('button', { name: 'Create token' }).click();
+  const token = /"Bearer ([^"]+)"/.exec(await page.locator('body').innerText())?.[1];
+  expect(token, 'the new token in the .mcp.json snippet').toBeTruthy();
+  expect(await initialize('localhost', token!)).toBe(200);
+
+  await open(page, '/wadmin/apitokens');
+  const row = page.locator('tr', { hasText: name });
+  const sites = row.getByTestId('token-site-list').locator('summary');
+  await expect(sites).toHaveText('Every site');
+  await sites.click();
+  await row.getByLabel('Second Site').check();
+  await row.getByRole('button', { name: 'Save sites' }).click();
+  await expect(page.getByText("The token's sites were saved.")).toBeVisible();
+  await expect(sites).toHaveText('Second Site');
+  expect(await initialize('admin.second.localhost', token!)).toBe(200);
+  expect(await initialize('localhost', token!)).toBe(403);
+
+  page.on('dialog', (dialog) => dialog.accept());
+  await row.getByRole('button', { name: 'Revoke' }).click();
+  await expect.poll(() => initialize('admin.second.localhost', token!)).toBe(401);
+});
