@@ -71,6 +71,13 @@ app.MapGet("/_diag/consent-statistics.js", () => Results.Text("window.__consentS
 app.MapGet("/_diag/consent-marketing.js", () => Results.Text("window.__consentMarketingLoaded = true;", "text/javascript"));
 app.MapGet("/_diag/consent-frame", () => Results.Content("<!doctype html><title>Consent frame</title><p>Consent frame</p>", "text/html"));
 
+// Logs one warning, so a test can follow an entry of a chosen site to the database it is stored in.
+app.MapGet("/_diag/log", (Guid id, ILoggerFactory loggers) =>
+{
+    loggers.CreateLogger("WebWayCMS.TestHost.Diagnostics").LogWarning("Diagnostic entry {DiagnosticId}", id);
+    return Results.Text("logged");
+});
+
 app.MapGet("/_diag/segment", (string? value, HttpContext http) =>
 {
     if (string.IsNullOrWhiteSpace(value))

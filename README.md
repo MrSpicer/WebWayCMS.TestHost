@@ -123,6 +123,7 @@ All of this lives in this project, with no CMS source changes (`Program.cs`):
   translates the first article. `SegmentVariantResolver` (a cookie-selected `ww_segment`) replaces the free culture-only
   resolver, and `SegmentAdminVariantAxis` adds the segment axis beside the language axis in the admin variant switcher.
   `/_diag/segment?value=<segments node id>` selects one for the browser (omit `value` to clear).
+- **Log probe:** `/_diag/log?id=<guid>` logs one warning on the site it is called on, to see which database keeps it.
 - **Page types:** `PageTestHub`, `ZoneShowcasePage` and `ConfiguredPage`. See [Page controller types](#page-controller-types).
 - **Code routes:** `CodeTestController`'s `[CmsRoute]` attributes under `/code-test`: literals,
   `{name}`, `{id:int}`, `{query?}`, `{id:guid}`, `page-{slug}`, `{**path}`, a regex constraint, a custom action,
