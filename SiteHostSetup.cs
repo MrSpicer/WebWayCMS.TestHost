@@ -26,7 +26,8 @@ public static class SiteHostSetup
         cms.AddMappingProfile(new SegmentMappingProfile());
         cms.AddContentType<FaqDTO>("faqs");
         cms.AddContentType<FaqTopicDTO>("faqtopics");
-        cms.AddContentType<SegmentDTO>("segments");
+        // How the site groups its visitors is nobody else's business: the delivery API leaves the type out.
+        cms.AddContentType<SegmentDTO>("segments", delivered: false);
     }
 
     /// <summary>Adds the site's own services. Call it after the CMS's, so that its variant resolver wins.</summary>

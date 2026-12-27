@@ -12,11 +12,11 @@ export interface McpResult {
 export class McpClient {
   private session = '';
 
-  constructor(private readonly request: APIRequestContext) {}
+  constructor(private readonly request: APIRequestContext, private readonly key: string = apiKey) {}
 
   private headers(): Record<string, string> {
     return {
-      Authorization: `Bearer ${apiKey}`,
+      Authorization: `Bearer ${this.key}`,
       Accept: 'application/json, text/event-stream',
       ...(this.session ? { 'Mcp-Session-Id': this.session } : {}),
     };

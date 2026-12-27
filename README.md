@@ -34,7 +34,7 @@ All compose values are hardcoded; this is a throwaway test stack.
 
 | Service | URL / port | What it is |
 |---|---|---|
-| `web` | `http://localhost:45847` | Full / admin mode (`AddWebWayCms` + `UseWebWayCms`): admin UI at `/wadmin`, JSON content seeding, MCP at `/mcp` |
+| `web` | `http://localhost:45847` | Full / admin mode (`AddWebWayCms` + `UseWebWayCms`): admin UI at `/wadmin`, JSON content seeding, MCP at `/mcp`, the content APIs at `/api/content` and `/content-api` |
 | `rendering` | `http://localhost:45854` | Rendering-only mode (`WEBWAYCMS_DEPLOYMENT_MODE=rendering` → `AddWebWayCmsRendering` + `UseWebWayCmsRendering`), on the **same database**: no admin, no MCP. It sees the admin host's publishes through the shared cache-generation stamp, within one poll interval (5 s) |
 | `minimal` | `http://localhost:45856` | `MinimalHost/`: this site, rendering-only, on the **same database**, built on `WebWayCMS.Kernel` plus the modules its pages use (`Articles`, `ContentBlocks`, `Media`). No accounts, admin or MCP server assembly is in its image. It compiles this project's public sources (registrations shared through `SiteHostSetup`), and prepares no database (`Tenancy__Provision=false`), which `web` does |
 | `isolated` | `http://tenant.localhost:45857` | The second tenant alone (`Tenancy__Mode=Isolated`): a rendering-only host that is given the database `second-tenant` and nothing else, neither the main database nor its certificate. Any other host name shows the same site, since it knows no other |
@@ -50,6 +50,10 @@ against the database at the same time. `web` and `rendering` raise the Identity 
 `certs/key-ring.pfx` (password `integration-host`) is a throwaway certificate that encrypts the Data Protection keys. The CMS
 requires one outside Development as soon as there is a second tenant, so `web`, `rendering` and `minimal` all get it. Never use it
 for a real host.
+
+The delivery API (`/content-api`) is on for `web`, `rendering` and `isolated`, for pages of `https://one.example` and
+`https://two.example`. The management API (`/api/content`) takes the same tokens as MCP. This host keeps its `segments` type and a FAQ's
+helpfulness rating out of the delivery API, as an example of each opt-out.
 
 A volume from before the `second-tenant` user existed (kept with `-p`) leaves that tenant unavailable. Start fresh once.
 
@@ -437,6 +441,8 @@ named `e2e-…` / `a-e2e-<reverse timestamp>-…` so each run's users stay on th
 | `tenants.write.spec.ts` | The second tenant: its content on the admin and rendering hosts and in its own database only, the refused `delete_site`, a rename and provisioning again |
 | `isolated-host.write.spec.ts` | The `isolated` host (`ISOLATED_URL`): the second tenant only, whatever the host name, no admin or account pages, and a publish, a setting and a new host name made on `web` seen within a poll |
 | `api-tokens.write.spec.ts` | A token limited to the second site on the account's API tokens page: refused on another site, its sites shown at `/wadmin/apitokens`, changed to every site, revoked |
+| `content-api.write.spec.ts` | The management API: the same work through REST and MCP, languages, limited users and tokens, zone rules, cookie writes, `If-Match`, the switch, the "via the API" notice |
+| `content-delivery.write.spec.ts` | The delivery API on `web`, `rendering` and `isolated`: what it never returns, publishes and permission rules, languages, CORS on cached answers, and pages against what the site renders |
 | `tenant-lifecycle.exclusive.spec.ts` | A tenant made over MCP with a wrong password: 503 on both hosts while every other site answers, then a new connection string creates its database and serves it at once; a second site of it served at once, and deleted with its content |
 | `sites.spec.ts` | Two sites in one database: each host name's Home, one URL on both sites, no content across them (public, MCP), an undeclared name, and the admin paths on `Public` / `Admin` names |
 | `mcp.spec.ts` | MCP smoke over streamable HTTP: the seed token accepted, a bad one refused, the tool surface |

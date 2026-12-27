@@ -31,6 +31,12 @@ services:
       AdminUser__Password: XKX%aeOtKcte7jBcHn
       CKEditor__LicenseKey: ${CKEDITOR_LICENSE_KEY}
       Mcp__Enabled: "true"
+      # The management API (/api/content) for API tokens; it takes the same personal access tokens as MCP.
+      ContentApi__Enabled: "true"
+      # The delivery API (/content-api): the published content for anyone, and for pages of these origins in a browser.
+      ContentDelivery__Enabled: "true"
+      ContentDelivery__AllowedOrigins__0: https://one.example
+      ContentDelivery__AllowedOrigins__1: https://two.example
       # A throwaway MCP personal access token for the seeded admin (e2e, curl, .mcp.json). Seed tokens
       # are Development-only unless this Production-mode test stack opts in.
       Mcp__AllowSeedTokensOutsideDevelopment: "true"
@@ -78,6 +84,10 @@ services:
       ASPNETCORE_ENVIRONMENT: Production
       WEBWAYCMS_DEPLOYMENT_MODE: rendering
       PublicUrl__BaseUrl: http://localhost:45854
+      # The delivery API (/content-api): the published content for anyone, and for pages of these origins in a browser.
+      ContentDelivery__Enabled: "true"
+      ContentDelivery__AllowedOrigins__0: https://one.example
+      ContentDelivery__AllowedOrigins__1: https://two.example
       ConnectionStrings__DefaultConnection: Host=db;Port=5432;Database=integration-host;Username=integration-host;Password=integration-host
       ConnectionStrings__SecondTenant: Host=db;Port=5432;Database=second-tenant;Username=second-tenant;Password=second-tenant
       # The rendering host serves the public Identity pages too, so account emails go to the
@@ -146,6 +156,10 @@ services:
       ASPNETCORE_ENVIRONMENT: Production
       WEBWAYCMS_DEPLOYMENT_MODE: rendering
       PublicUrl__BaseUrl: http://tenant.localhost:45857
+      # The delivery API (/content-api): the published content for anyone, and for pages of these origins in a browser.
+      ContentDelivery__Enabled: "true"
+      ContentDelivery__AllowedOrigins__0: https://one.example
+      ContentDelivery__AllowedOrigins__1: https://two.example
       # Empty: the image's appsettings.json names the main database for a host run outside Docker.
       ConnectionStrings__DefaultConnection: ""
       ConnectionStrings__SecondTenant: ""
