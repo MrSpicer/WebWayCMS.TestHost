@@ -37,6 +37,12 @@ async function row(page: Page, address: string, status = '') {
   return page.locator(`tr[data-user-email="${address}"]`);
 }
 
+/** The seeded admin's row, by role: the users earlier runs left behind sort before it and can fill the first page. */
+async function adminRow(page: Page) {
+  await page.goto(`${USERS}?role=Admin`);
+  return page.locator(`tr[data-user-email="${ADMIN_EMAIL}"]`);
+}
+
 async function openUser(page: Page, address: string, status = ''): Promise<void> {
   await (await row(page, address, status)).locator('a.admin-list-title').click();
   await expect(page.locator('[data-testid="user-detail"]')).toHaveAttribute('data-user-email', address);
@@ -100,8 +106,8 @@ test.describe('user management', () => {
     await page.goto('/wadmin');
     await page.locator('.navbar').getByRole('link', { name: 'Users', exact: true }).click();
     await expect(page).toHaveURL(/\/wadmin\/users$/);
-    await expect(page.locator(`tr[data-user-email="${ADMIN_EMAIL}"] [data-testid="user-roles"]`)).toContainText('Admin');
     await expect(page.locator('[data-testid="user-roles-widget"]')).toHaveCount(0);
+    await expect((await adminRow(page)).locator('[data-testid="user-roles"]')).toContainText('Admin');
 
     await page.locator('.navbar').getByRole('link', { name: 'Roles', exact: true }).click();
     await expect(page).toHaveURL(/\/wadmin\/roles$/);
@@ -320,7 +326,8 @@ test.describe('user management', () => {
   });
 
   test('safeguards: no self-lock or self-delete, and Admin stays on your own account', async ({ page }) => {
-    await openUser(page, ADMIN_EMAIL);
+    await (await adminRow(page)).locator('a.admin-list-title').click();
+    await expect(page.locator('[data-testid="user-detail"]')).toHaveAttribute('data-user-email', ADMIN_EMAIL);
     await expect(page.locator('[data-testid="user-detail"] .tag', { hasText: 'You' })).toBeVisible();
     await expect(page.locator('[data-testid="user-security-actions"]').getByRole('button', { name: 'Lock', exact: true })).toHaveCount(0);
     await expect(page.locator('[data-testid="user-danger-zone"]')).toHaveCount(0);
