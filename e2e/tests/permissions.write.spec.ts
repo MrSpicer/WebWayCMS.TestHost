@@ -1,4 +1,4 @@
-import { expect, request as playwrightRequest, test, type APIRequestContext, type Browser, type Page } from '@playwright/test';
+import { expect, request as playwrightRequest, test, type APIRequestContext, type Browser, type Locator, type Page } from '@playwright/test';
 
 import { confirm, login, register, uniqueEmail } from '../support/account';
 import { ADMIN_STATE } from '../support/admin';
@@ -187,6 +187,102 @@ test("an item's Permissions screen sets a rule's language, segment and state", a
 
   await rule.getByRole('button', { name: 'Remove' }).click();
   await expect(page.getByTestId('item-rules-empty')).toBeVisible();
+});
+
+/** Adds a RichText widget to the page's Main zone, and gives the ids of the widget and the zone. */
+async function addWidget(page: Page, pageId: string, text: string): Promise<{ itemId: string; zoneId: string }> {
+  await open(page, `/wadmin/contentzones/page/${pageId}`);
+  const added = await tryAddWidget(page, pageId, text);
+  expect(added.status(), await added.text()).toBe(200);
+  return added.json();
+}
+
+/** Posts a widget as the page's user, from the admin page it has open. */
+async function tryAddWidget(page: Page, pageId: string, text: string) {
+  const token = await page.locator('meta[name="csrf-token"]').getAttribute('content');
+  return page.request.post('/api/contentzones/items', {
+    headers: { RequestVerificationToken: token! },
+    data: { componentName: 'RichText', parentPageNodeId: pageId, slotName: 'Main', componentPropertiesJson: JSON.stringify({ Content: `<p>${text}</p>` }) },
+  });
+}
+
+/** The grid's select for a role and permission in the open settings dialog. */
+function gridCell(dialog: Locator, role: string, permission: string): Locator {
+  return dialog.locator(`tr[data-role="${role}"] td[data-permission="${permission}"] select`);
+}
+
+test('a widget\'s permissions are set from the page editor, live without a publish', async ({ page }) => {
+  const id = await createPage(`${PREFIX}Cog`, 'e2e-perm-cog');
+  const { itemId } = await addWidget(page, id, `${PREFIX}cog widget`);
+  await mcp.call('publish_content', { contentType: 'pages', nodeId: id });
+  // An anonymous visitor (without this, a context starts with the admin's session, which sees everything).
+  const visitor = await playwrightRequest.newContext({ baseURL: BASE_URL, storageState: { cookies: [], origins: [] } });
+  const live = async () => (await visitor.get('/e2e-perm-cog')).text();
+  expect(await live()).toContain(`${PREFIX}cog widget`);
+
+  await open(page, `/wadmin/contentzones/page/${id}`);
+  await page.locator(`.zone-object-edit[data-item-id="${itemId}"] .zone-settings-item`).click();
+  const dialog = page.locator('.cz-settings-modal.is-active');
+  await expect(dialog.locator('.cz-settings-save')).toBeVisible();
+  await expect(dialog.locator('.cz-permissions-save')).toBeHidden();
+  await dialog.getByRole('tab', { name: 'Permissions' }).click();
+  await expect(dialog.locator('.cz-settings-save')).toBeHidden();
+  const save = dialog.getByRole('button', { name: 'Save permissions' });
+  await expect(save).toBeDisabled();
+
+  await gridCell(dialog, 'Everyone', 'content.view').selectOption('Deny');
+  await save.click();
+  await expect(dialog.getByTestId('item-permission-result')).toContainText('Changed cells: 1');
+  await expect(gridCell(dialog, 'Everyone', 'content.view')).toHaveValue('Deny');
+  expect(await live()).not.toContain(`${PREFIX}cog widget`);
+
+  await gridCell(dialog, 'Everyone', 'content.view').selectOption('');
+  await save.click();
+  await expect(gridCell(dialog, 'Everyone', 'content.view')).toHaveValue('');
+  await expect(save).toBeDisabled();
+  expect(await live()).toContain(`${PREFIX}cog widget`);
+  await visitor.dispose();
+
+  // A rule the grid has no cell for is counted, and the full screen is one click away.
+  await expect(dialog.getByTestId('item-permission-other')).toHaveCount(0);
+  await allow(ROLE, 'content.edit', { nodeId: itemId, culture: 'fr' });
+  await dialog.locator('.cancel-btn').click();
+  await page.locator(`.zone-object-edit[data-item-id="${itemId}"] .zone-settings-item`).click();
+  await dialog.getByRole('tab', { name: 'Permissions' }).click();
+  await expect(dialog.getByTestId('item-permission-other')).toContainText('1');
+  const [full] = await Promise.all([page.waitForEvent('popup'), dialog.getByRole('link', { name: 'Open all permissions' }).click()]);
+  await expect(full.getByTestId('item-rule')).toContainText('Language: fr');
+  await full.close();
+});
+
+test('a zone\'s cog says who may add widgets to it', async ({ page }) => {
+  const id = await createPage(`${PREFIX}Zone`, 'e2e-perm-zone');
+  await addWidget(page, id, `${PREFIX}first`);
+  for (const permission of ['content.view', 'content.create', 'content.edit']) await allow(ROLE, permission, { nodeId: id });
+  await open(member, `/wadmin/contentzones/page/${id}`);
+  const before = await tryAddWidget(member, id, `${PREFIX}second`);
+  expect(before.status(), await before.text()).toBe(200);
+
+  // Someone who may not manage roles gets the settings dialog without permissions, and no zone cog.
+  await expect(member.locator('.zone-permissions')).toHaveCount(0);
+  await member.locator('.zone-settings-item').first().click();
+  await expect(member.locator('.cz-settings-modal.is-active')).toBeVisible();
+  await expect(member.locator('.cz-settings-tabs')).toHaveCount(0);
+
+  await open(page, `/wadmin/contentzones/page/${id}`);
+  await page.getByRole('button', { name: 'Permissions of zone Main' }).click();
+  const dialog = page.locator('.cz-settings-modal.is-active');
+  await expect(dialog.getByRole('tab')).toHaveCount(0);
+  await expect(dialog.getByRole('columnheader', { name: 'Add widgets' })).toBeVisible();
+  await expect(dialog.locator(`tr[data-role="${ROLE}"] td[data-permission="content.create"] [data-inherited]`)).toHaveAttribute('data-inherited', 'allow');
+  await gridCell(dialog, ROLE, 'content.create').selectOption('Deny');
+  await dialog.getByRole('button', { name: 'Save permissions' }).click();
+  await expect(dialog.getByTestId('item-permission-result')).toContainText('Changed cells: 1');
+
+  const refused = await tryAddWidget(member, id, `${PREFIX}third`);
+  expect(refused.ok()).toBe(false);
+  await open(page, `/wadmin/contentzones/page/${id}`);
+  await expect(page.locator('.zone-object-edit')).toHaveCount(2);
 });
 
 test('the role matrix has a Delete column for widgets and page types', async ({ page }) => {
