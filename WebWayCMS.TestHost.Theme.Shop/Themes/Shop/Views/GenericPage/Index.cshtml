@@ -1,0 +1,5 @@
+@model WebWayCMS.Controllers.GenericPageConfiguration
+
+<div class="shop-page" data-theme-page="shop">
+    @await Component.InvokeAsync("ContentZone", new { zoneName = "Main" })
+</div>

@@ -1,0 +1,26 @@
+@model WebWayCMS.Models.Article.ArticleListViewModel
+
+@* A list variant only this theme has. DetailBaseUrl is null for a never-published page in a draft preview. *@
+<div class="article-cards" data-theme-variant="magazine-cards">
+    @foreach (var article in Model.Articles)
+    {
+        var slug = System.Net.WebUtility.UrlDecode(article.Slug ?? "").TrimStart('/');
+        <article class="article-card">
+            <h2>
+                @if (Model.DetailBaseUrl != null)
+                {
+                    <a href="@($"{Model.DetailBaseUrl}/{slug}")">@article.Title</a>
+                }
+                else
+                {
+                    @article.Title
+                }
+            </h2>
+            <time datetime="@((article.PublicationDate ?? article.CreationDate)?.ToString("yyyy-MM-dd"))">@((article.PublicationDate ?? article.CreationDate)?.ToString("MMMM dd, yyyy"))</time>
+            @if (!string.IsNullOrWhiteSpace(article.Summary))
+            {
+                <p>@article.Summary</p>
+            }
+        </article>
+    }
+</div>

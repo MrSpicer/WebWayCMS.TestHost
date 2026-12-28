@@ -1,0 +1,6 @@
+@model WebWayCMS.ContentZones.Configuration.RichTextContentZoneConfiguration
+
+@* The zone editor of a page this theme renders shows it, whatever the admin's own theme is. The HTML is sanitized on every write. *@
+<div class="box content" data-theme-edit="shop">
+    @Html.Raw(Model.Content)
+</div>

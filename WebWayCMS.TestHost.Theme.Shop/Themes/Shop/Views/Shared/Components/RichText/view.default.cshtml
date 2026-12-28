@@ -1,0 +1,6 @@
+@model WebWayCMS.ContentZones.Configuration.RichTextContentZoneConfiguration
+
+@* Replaces the package's view. The HTML is sanitized on every write. *@
+<div class="shop-text" data-theme-view="shop">
+    @Html.Raw(Model.Content)
+</div>

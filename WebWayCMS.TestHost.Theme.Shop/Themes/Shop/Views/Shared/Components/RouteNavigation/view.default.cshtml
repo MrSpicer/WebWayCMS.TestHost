@@ -1,0 +1,34 @@
+@using WebWayCMS.Models.CMSRoute
+@model RouteNavigationViewModel
+
+@* Every site gets the host's code routes. The lab ones belong to the campaign site's menu, which uses the host's own view. *@
+@if (Model.Items.Any(IsShown))
+{
+    <ul class="nav-list">
+        @foreach (var item in Model.Items.Where(IsShown))
+        {
+            await RenderNavItem(item);
+        }
+    </ul>
+}
+
+@functions {
+    static bool IsShown(RouteNavigationItem item)
+        => !item.Path.Split('/').Contains("lab", StringComparer.OrdinalIgnoreCase);
+
+    async Task RenderNavItem(RouteNavigationItem item)
+    {
+        <li>
+            <a href="@item.Path">@item.Title</a>
+            @if (item.Children.Any())
+            {
+                <ul>
+                    @foreach (var child in item.Children)
+                    {
+                        await RenderNavItem(child);
+                    }
+                </ul>
+            }
+        </li>
+    }
+}

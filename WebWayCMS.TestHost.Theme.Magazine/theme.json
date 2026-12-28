@@ -1,0 +1,14 @@
+{
+  "name": "Magazine",
+  "title": "Field Notes (Magazine)",
+  "supports": [
+    "public"
+  ],
+  "account": {
+    "styles": [
+      "css/account.css"
+    ]
+  },
+  "externalOrigins": {},
+  "parent": null
+}

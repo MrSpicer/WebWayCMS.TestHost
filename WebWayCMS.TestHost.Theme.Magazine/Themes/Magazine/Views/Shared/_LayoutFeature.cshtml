@@ -1,0 +1,55 @@
+@inject ISiteContext Site
+@inject ICmsLinkBuilder Links
+@{
+    var lang = System.Globalization.CultureInfo.CurrentUICulture.Name;
+    if (string.IsNullOrEmpty(lang))
+        lang = "en";
+}
+<!DOCTYPE html>
+<html lang="@lang">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    @await RenderSectionAsync("Meta", required: false)
+    <cms-page-head title-suffix=" - Field Notes" />
+    <link rel="stylesheet" href="~/_content/WebWayCMS.TestHost.Theme.Magazine/css/theme.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body data-theme="magazine" data-testid="layout-feature">
+    <header class="site-header">
+        <a href="@Links.Url("/")" class="site-brand">Field Notes</a>
+        <p class="site-tagline">Stories from outdoors</p>
+        <nav class="site-nav" aria-label="Main">
+            @* No script: the phone menu is a <details> element, which the wide layout shows opened out by CSS. *@
+            <details class="site-menu" data-testid="site-menu">
+                <summary>Menu</summary>
+                @await Component.InvokeAsync("RouteNavigation")
+            </details>
+            <div class="site-nav-wide" data-testid="site-nav">
+                @await Component.InvokeAsync("RouteNavigation")
+            </div>
+        </nav>
+        @if (Site.Cultures.Count(c => c.IsPublic) > 1)
+        {
+            <ul class="site-languages" data-testid="site-languages">
+                @foreach (var culture in Site.Cultures.Where(c => c.IsPublic).OrderBy(c => c.Order))
+                {
+                    <li><a href="@Links.Url("/", culture.Culture)" hreflang="@culture.Culture">@culture.Culture</a></li>
+                }
+            </ul>
+        }
+    </header>
+    @await Component.InvokeAsync("ContentZone", new { zoneName = "ConsentBanner", layout = true })
+    @* The "Feature" page layout's file, which only this theme has. Its Banner zone belongs to the layout that names it. *@
+    <div class="feature-banner" data-testid="feature-banner">
+        @await Component.InvokeAsync("ContentZone", new { zoneName = "Banner", layout = true })
+    </div>
+    <main role="main" class="site-main is-feature">
+        @RenderBody()
+    </main>
+    <footer class="site-footer">
+        @await Component.InvokeAsync("ContentZone", new { zoneName = "Footer", layout = true })
+    </footer>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

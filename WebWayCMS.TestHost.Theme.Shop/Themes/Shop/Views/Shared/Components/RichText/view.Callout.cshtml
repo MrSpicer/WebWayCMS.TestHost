@@ -1,0 +1,6 @@
+@model WebWayCMS.ContentZones.Configuration.RichTextContentZoneConfiguration
+
+@* A variant only this theme has. The HTML is sanitized on every write. *@
+<div class="shop-text" data-theme-variant="shop-callout">
+    @Html.Raw(Model.Content)
+</div>

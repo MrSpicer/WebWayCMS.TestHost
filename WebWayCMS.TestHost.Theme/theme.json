@@ -1,9 +1,0 @@
-{
-  "name": "Worked",
-  "title": "Worked Theme",
-  "supports": ["public", "admin"],
-  "admin": { "styles": ["css/admin.css"] },
-  "account": { "styles": ["css/account.css"] },
-  "externalOrigins": {},
-  "parent": null
-}

@@ -1,0 +1,41 @@
+:root {
+  --font: "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --display: "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --ink: #22252b;
+  --paper: #f3f5f7;
+  --accent: #0b5cad;
+  --measure: 76rem;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; font-family: var(--font); color: var(--ink); background: var(--paper); line-height: 1.6; overflow-wrap: anywhere; }
+a { color: var(--accent); }
+img, iframe, table { max-width: 100%; }
+img { height: auto; }
+table { display: block; overflow-x: auto; }
+.site-header, .site-main, .site-footer { padding: 1rem clamp(1rem, 4vw, 3rem); }
+.site-brand { font-family: var(--display); font-size: 1.75rem; font-weight: 700; text-decoration: none; }
+.site-tagline { margin: 0; }
+.site-main { max-width: var(--measure); margin: 0 auto; }
+.site-nav ul, .site-languages { list-style: none; margin: 0; padding: 0; }
+.site-nav-wide > ul { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; }
+.site-nav-wide li ul { padding-left: .75rem; font-size: .9em; }
+.site-languages { display: flex; gap: .75rem; font-size: .9rem; }
+.site-menu { display: none; }
+.site-menu summary { cursor: pointer; padding: .5rem 0; font-weight: 700; }
+.site-menu a { display: block; padding: .5rem 0; }
+
+/* The host's Layout widget views use these grid class names. */
+.row { display: flex; flex-wrap: wrap; gap: 1.5rem; }
+.row > * { flex: 1 1 14rem; min-width: 0; }
+.row > .col-md-8 { flex-grow: 2; }
+
+@media (max-width: 45rem) {
+  .site-nav-wide { display: none; }
+  .site-menu { display: block; }
+}
+
+.site-header { background: #fff; border-bottom: 1px solid #c7ccd4; display: grid; grid-template-columns: 1fr auto; gap: .5rem 2rem; }
+.site-nav { grid-column: 1 / -1; }
+.site-footer { background: #22252b; color: #f3f5f7; }
+.site-footer a { color: #9fcbff; }

@@ -1,0 +1,14 @@
+{
+  "name": "Shop",
+  "title": "Harbor Goods (Shop)",
+  "supports": [
+    "public"
+  ],
+  "account": {
+    "styles": [
+      "css/account.css"
+    ]
+  },
+  "externalOrigins": {},
+  "parent": null
+}
