@@ -88,6 +88,8 @@ test.describe('page layouts (admin)', () => {
     await expect(page.locator(`[data-zone-name="Banner"][data-page-node-id="${wide}"]`).first()).toHaveCount(1);
     await expect(page.locator('.zone-object-edit[data-component-name="RichText"]')).toHaveCount(1);
     // A layout's editor links to no other layout.
+    await page.getByTestId('page-zones-menu').click();
+    await expect(page.locator('#page-zones-menu')).toBeVisible();
     await expect(page.getByRole('link', { name: 'Edit layout' })).toHaveCount(0);
   });
 
@@ -105,6 +107,7 @@ test.describe('page layouts (admin)', () => {
     for (const [title, expected] of [['Layout Test', wide], ['FAQ Test', fallback]]) {
       const id = await pageId(page, title);
       await open(page, `/wadmin/contentzones/page/${id}`);
+      await page.getByTestId('page-zones-menu').click();
       await expect(page.getByRole('link', { name: 'Edit layout' })).toHaveAttribute('href', `/wadmin/contentzones/layout/${expected}`);
     }
   });

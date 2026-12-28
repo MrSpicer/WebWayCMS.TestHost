@@ -240,7 +240,8 @@ test('a widget\'s permissions are set from the page editor, live without a publi
   await save.click();
   await expect(gridCell(dialog, 'Everyone', 'content.view')).toHaveValue('');
   await expect(save).toBeDisabled();
-  expect(await live()).toContain(`${PREFIX}cog widget`);
+  // The cell and the button look the same before the save has finished, so wait for the live page.
+  await expect.poll(live).toContain(`${PREFIX}cog widget`);
   await visitor.dispose();
 
   // A rule the grid has no cell for is counted, and the full screen is one click away.
