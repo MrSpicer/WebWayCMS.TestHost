@@ -1,5 +1,7 @@
 import { expect, type APIRequestContext } from '@playwright/test';
 
+import { recordToolCall } from './tool-calls';
+
 // A minimal MCP client over streamable HTTP for specs that write through the tools (the admin's seeded token from
 // WebWayCMS.TestHost/docker-compose.yml, a throwaway test stack).
 const apiKey = process.env.MCP_APIKEY ?? '9d7437edbe9cd29b4b71f53a51b66378bc3b1808355a7e47';
@@ -39,8 +41,15 @@ export class McpClient {
     return this;
   }
 
+  /** The names of the tools the server offers this caller. */
+  async tools(): Promise<string[]> {
+    const res = await this.request.post('/mcp', { headers: this.headers(), data: { jsonrpc: '2.0', id: 3, method: 'tools/list' } });
+    return (await McpClient.sse(res)).result.tools.map((t: { name: string }) => t.name);
+  }
+
   /** Calls a tool and returns its raw result (an error result is not thrown). */
   async raw(name: string, args: Record<string, unknown>): Promise<McpResult> {
+    recordToolCall(name);
     const res = await this.request.post('/mcp', {
       headers: this.headers(),
       data: { jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name, arguments: args } },
