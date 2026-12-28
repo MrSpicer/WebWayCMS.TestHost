@@ -84,6 +84,20 @@ test.describe('admin languages', () => {
     await expect(page.locator('input[name="Title"]')).toHaveValue('Configured Page');
   });
 
+  test('the zone editor shows the languages as tabs above the segments', async ({ page }) => {
+    await open(page, '/wadmin/pages');
+    await page.locator('a[href*="/wadmin/contentzones/page/"]').first().click();
+    const languages = (await page.locator('.variant-tabs').boundingBox())!;
+    const segments = (await page.locator('.variant-pills').boundingBox())!;
+    expect(segments.y).toBeGreaterThanOrEqual(languages.y + languages.height);
+    await expect(page.locator('.variant-tab[aria-current]')).toHaveCount(1);
+    await expect(page.locator('.variant-pill[aria-current]')).toHaveCount(1);
+    // A language tab stays in the editor (the navbar's dropdown goes to the version history).
+    await page.locator('.variant-tab', { hasText: 'Français' }).click();
+    await expect(page.locator('html')).toHaveAttribute('lang', /^fr/i);
+    await expect(page).toHaveURL(/\/wadmin\/contentzones\/page\//);
+  });
+
   test('an edit form can enter a segment and leave it again', async ({ page }) => {
     await open(page, '/wadmin/pages');
     const row = page.locator('tr', { has: page.locator('a.admin-list-title', { hasText: /^\s*FAQ Test\s*$/ }) });
