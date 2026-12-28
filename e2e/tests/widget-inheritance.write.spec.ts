@@ -1,20 +1,21 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
-import { ADMIN_STATE } from '../support/admin';
+import { adminState } from '../support/admin';
 import { open } from '../support/helpers';
 import { GUID } from '../support/seed';
+import { adminOrigin, sites } from '../support/sites';
 
-// The zone editor side of inheritance on the seeded /inherit page: the parent FAQ's Related drop zone is edited
+// The zone editor side of inheritance on the seeded /account-guide page: the parent FAQ's Related drop zone is edited
 // in place, a widget dropped into it starts out showing the FAQ's related topics, and a Single child can pick a
 // specific related topic instead of the first. The pick is saved and then put back, so the suite stays re-runnable.
-test.use({ storageState: ADMIN_STATE });
+test.use({ baseURL: adminOrigin(sites.shop), storageState: adminState(sites.shop) });
 test.describe.configure({ mode: 'serial' });
 
 async function pageId(page: Page): Promise<string> {
   await open(page, '/wadmin/pages');
-  const href = await page.locator('a.admin-list-title', { hasText: /^\s*Inherit Test\s*$/ }).getAttribute('href');
+  const href = await page.locator('a.admin-list-title', { hasText: /^\s*Account Guide\s*$/ }).getAttribute('href');
   const id = href?.split('/').pop() ?? '';
-  expect(id, 'node id of the Inherit Test page').toMatch(GUID);
+  expect(id, 'node id of the Account Guide page').toMatch(GUID);
   return id;
 }
 

@@ -6,6 +6,7 @@ import { open } from '../support/helpers';
 import { linkFrom, waitForMails } from '../support/mail';
 import { McpClient } from '../support/mcp';
 import { GUID } from '../support/seed';
+import { WEB } from '../support/sites';
 
 // Permission rules and review on a live host: what a role may do on an item, a widget and a language, on the screens, the
 // public site and MCP. Everything is titled "E2E Perm …" (slugs e2e-perm-…) and swept before and after. The review test makes
@@ -14,7 +15,6 @@ test.use({ storageState: ADMIN_STATE });
 test.describe.configure({ mode: 'serial' });
 
 const PREFIX = 'E2E Perm ';
-const BASE_URL = process.env.BASE_URL ?? 'http://localhost:45847';
 const APPROVAL = 'Review:ApprovalTypes';
 const run = Date.now().toString(36);
 const ROLE = `E2E Perm ${run}`;
@@ -58,7 +58,7 @@ async function deny(role: string, permission: string, rule: Record<string, unkno
 
 /** A newly registered, confirmed user with `role`, signed in on a context of its own. */
 async function signedInAs(browser: Browser, role: string): Promise<Page> {
-  const context = await browser.newContext({ baseURL: BASE_URL, storageState: { cookies: [], origins: [] } });
+  const context = await browser.newContext({ baseURL: WEB, storageState: { cookies: [], origins: [] } });
   const page = await context.newPage();
   const email = uniqueEmail();
   await register(page, email);
@@ -92,7 +92,7 @@ async function published(contentType: string, nodeId: string): Promise<boolean> 
 }
 
 test.beforeAll(async ({ browser }) => {
-  api = await playwrightRequest.newContext({ baseURL: BASE_URL });
+  api = await playwrightRequest.newContext({ baseURL: WEB });
   mcp = await new McpClient(api).open();
   await sweep();
   await mcp.call('create_role', { name: ROLE });
@@ -157,7 +157,7 @@ test('a page publish needs Publish on its widgets, and is refused whole', async 
   // A View rule on the item hides it from the public site: an anonymous visitor is asked to sign in, a member gets a 404.
   await deny('Everyone', 'content.view', { nodeId: id });
   // A context made in this file starts with its storageState (the admin's session) unless it is given an empty one.
-  const visitor = await playwrightRequest.newContext({ baseURL: BASE_URL, storageState: { cookies: [], origins: [] } });
+  const visitor = await playwrightRequest.newContext({ baseURL: WEB, storageState: { cookies: [], origins: [] } });
   const anonymous = await visitor.get('/e2e-perm-cascade', { maxRedirects: 0 });
   expect(anonymous.status()).toBe(302);
   expect(anonymous.headers().location).toContain('/Identity/Account/Login');
@@ -216,7 +216,7 @@ test('a widget\'s permissions are set from the page editor, live without a publi
   const { itemId } = await addWidget(page, id, `${PREFIX}cog widget`);
   await mcp.call('publish_content', { contentType: 'pages', nodeId: id });
   // An anonymous visitor (without this, a context starts with the admin's session, which sees everything).
-  const visitor = await playwrightRequest.newContext({ baseURL: BASE_URL, storageState: { cookies: [], origins: [] } });
+  const visitor = await playwrightRequest.newContext({ baseURL: WEB, storageState: { cookies: [], origins: [] } });
   const live = async () => (await visitor.get('/e2e-perm-cog')).text();
   expect(await live()).toContain(`${PREFIX}cog widget`);
 

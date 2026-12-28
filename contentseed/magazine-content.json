@@ -1,0 +1,137 @@
+{
+  "site": {
+    "id": "517e0000-0000-4000-8000-000000000001",
+    "name": "Field Notes",
+    "default": true,
+    "hostnames": [
+      "localhost",
+      "127.0.0.1"
+    ],
+    "cultures": [
+      {
+        "culture": "en-us",
+        "default": true
+      },
+      {
+        "culture": "fr"
+      },
+      {
+        "culture": "fr-ca"
+      }
+    ],
+    "publicTheme": "Magazine",
+    "defaultPageLayout": "@seed:c5ed0000-0000-4000-8000-000000000101"
+  },
+  "items": [
+    {
+      "id": "a3a3a3a3-0000-4000-8000-00000000000a",
+      "contentType": "images",
+      "publish": true,
+      "fields": {
+        "title": "Ridge at Dawn",
+        "slug": "ridge-at-dawn",
+        "blobHash": "@media:media/test-pattern.png",
+        "altText": "A ridge at dawn",
+        "caption": "The ridge, an hour before sunrise."
+      }
+    },
+    {
+      "id": "a3a3a3a3-0000-4000-8000-000000000001",
+      "contentType": "contentblocks",
+      "publish": true,
+      "fields": {
+        "title": "Subscribe Note",
+        "slug": "subscribe-note",
+        "content": "<p>New stories arrive on the first Friday of the month.</p>"
+      }
+    },
+    {
+      "id": "a3a3a3a3-0000-4000-8000-000000000014",
+      "contentType": "articlelists",
+      "publish": true,
+      "fields": {
+        "title": "Stories",
+        "slug": "stories"
+      }
+    },
+    {
+      "id": "a3a3a3a3-0000-4000-8000-00000000001e",
+      "contentType": "articlelists",
+      "publish": true,
+      "fields": {
+        "title": "News",
+        "slug": "news"
+      }
+    },
+    {
+      "id": "a3a3a3a3-0000-4000-8000-000000000015",
+      "contentType": "articles",
+      "publish": true,
+      "fields": {
+        "title": "Crossing the Ice Field",
+        "slug": "crossing-the-ice-field",
+        "articleListId": "@seed:a3a3a3a3-0000-4000-8000-000000000014",
+        "summary": "Three days on foot over old ice.",
+        "body": "<p>We left the hut before light.</p>",
+        "authorName": "Ada Fell",
+        "publicationDate": "2026-01-10T09:00:00"
+      }
+    },
+    {
+      "id": "a3a3a3a3-0000-4000-8000-000000000016",
+      "contentType": "articles",
+      "publish": true,
+      "fields": {
+        "title": "A Boat for One",
+        "slug": "a-boat-for-one",
+        "articleListId": "@seed:a3a3a3a3-0000-4000-8000-000000000014",
+        "summary": "Building a small boat in a smaller shed.",
+        "body": "<p>The plans fit on one sheet of paper.</p>",
+        "authorName": "Bo Lind",
+        "publicationDate": "2026-02-10T09:00:00"
+      }
+    },
+    {
+      "id": "a3a3a3a3-0000-4000-8000-000000000017",
+      "contentType": "articles",
+      "publish": true,
+      "fields": {
+        "title": "Night Trains North",
+        "slug": "night-trains-north",
+        "articleListId": "@seed:a3a3a3a3-0000-4000-8000-000000000014",
+        "summary": "What you see from a sleeper window.",
+        "body": "<p>The lights stop after the second bridge.</p>",
+        "authorName": "Ada Fell",
+        "publicationDate": "2026-03-10T09:00:00"
+      }
+    },
+    {
+      "id": "a3a3a3a3-0000-4000-8000-00000000001f",
+      "contentType": "articles",
+      "publish": true,
+      "fields": {
+        "title": "Spring Issue Is Out",
+        "slug": "spring-issue",
+        "articleListId": "@seed:a3a3a3a3-0000-4000-8000-00000000001e",
+        "summary": "The spring issue has arrived.",
+        "body": "<p>Six new stories, on sale now.</p>",
+        "authorName": "Field Notes",
+        "publicationDate": "2026-03-20T09:00:00"
+      }
+    },
+    {
+      "id": "a3a3a3a3-0000-4000-8000-000000000020",
+      "contentType": "articles",
+      "publish": true,
+      "fields": {
+        "title": "Reader Evening",
+        "slug": "reader-evening",
+        "articleListId": "@seed:a3a3a3a3-0000-4000-8000-00000000001e",
+        "summary": "Meet the editors in April.",
+        "body": "<p>Doors open at seven.</p>",
+        "authorName": "Ada Fell",
+        "publicationDate": "2026-04-02T09:00:00"
+      }
+    }
+  ]
+}

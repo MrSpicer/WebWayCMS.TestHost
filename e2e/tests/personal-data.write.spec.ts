@@ -3,19 +3,18 @@ import { readFile } from 'node:fs/promises';
 import { expect, request as playwrightRequest, test, type APIRequestContext, type Browser, type Page } from '@playwright/test';
 
 import { confirm, login, PASSWORD, register, submitLogin, uniqueEmail } from '../support/account';
-import { ADMIN_STATE } from '../support/admin';
+import { ADMIN_PASSWORD, ADMIN_STATE } from '../support/admin';
 import { open } from '../support/helpers';
 import { linkFrom, waitForMails } from '../support/mail';
 import { McpClient } from '../support/mcp';
+import { WEB } from '../support/sites';
 
 // Exporting and erasing a user's personal data, and who may: an Admin of one site only can't, once the user has worked on
 // another site. The users it erases are its own; the one page it makes is purged at the end.
 test.use({ storageState: ADMIN_STATE });
 test.describe.configure({ mode: 'serial' });
 
-const BASE_URL = process.env.BASE_URL ?? 'http://localhost:45847';
-const SECOND_ADMIN = BASE_URL.replace('localhost', 'admin.second.localhost');
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD ?? 'XKX%aeOtKcte7jBcHn';
+const SECOND_ADMIN = WEB.replace('localhost', 'admin.shop.localhost');
 
 let contexts: APIRequestContext[];
 let mcp: McpClient;
@@ -23,8 +22,8 @@ let onSecond: McpClient;
 
 test.beforeAll(async () => {
   contexts = [
-    await playwrightRequest.newContext({ baseURL: BASE_URL }),
-    await playwrightRequest.newContext({ baseURL: BASE_URL, extraHTTPHeaders: { Host: 'admin.second.localhost' } }),
+    await playwrightRequest.newContext({ baseURL: WEB }),
+    await playwrightRequest.newContext({ baseURL: WEB, extraHTTPHeaders: { Host: 'admin.shop.localhost' } }),
   ];
   mcp = await new McpClient(contexts[0]).open();
   onSecond = await new McpClient(contexts[1]).open();
@@ -36,7 +35,7 @@ test.afterAll(async () => {
 
 /** Registers and confirms a new account in a browser of its own; it is not signed in. */
 async function account(browser: Browser): Promise<{ page: Page; email: string; id: string }> {
-  const context = await browser.newContext({ baseURL: BASE_URL, storageState: { cookies: [], origins: [] } });
+  const context = await browser.newContext({ baseURL: WEB, storageState: { cookies: [], origins: [] } });
   const page = await context.newPage();
   const email = uniqueEmail();
   await register(page, email);
@@ -143,7 +142,7 @@ test('a user downloads their own data and erases their account, each with their 
   await expect(page.getByText('Incorrect password.')).toBeVisible();
   await page.locator('input[name="Input.Password"]').fill(PASSWORD);
   await page.locator('form button[type="submit"]').last().click();
-  await expect(page).toHaveURL(new RegExp(`^${BASE_URL}/$`));
+  await expect(page).toHaveURL(new RegExp(`^${WEB}/$`));
 
   expect((await mcp.raw('get_user', { userId: id })).isError).toBe(true);
   expect((await mcp.call('list_logs', { text: email })).total, 'log entries with the email').toBe(0);

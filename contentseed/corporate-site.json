@@ -1,0 +1,38 @@
+{
+  "tenant": {
+    "id": "7e4a0000-0000-4000-8000-000000000002",
+    "name": "Business",
+    "connectionString": "ConnectionStrings:Business"
+  },
+  "site": {
+    "id": "517e0000-0000-4000-8000-000000000003",
+    "name": "Meridian Group",
+    "tenant": "7e4a0000-0000-4000-8000-000000000002",
+    "hostnames": [
+      {
+        "name": "corporate.localhost",
+        "kind": "Both"
+      }
+    ],
+    "cultures": [
+      {
+        "culture": "en-us",
+        "default": true
+      },
+      {
+        "culture": "zh-hans"
+      },
+      {
+        "culture": "fr"
+      }
+    ],
+    "publicTheme": "Corporate",
+    "adminTheme": "Corporate",
+    "defaultPageLayout": "@seed:c5ed0000-0000-4000-8000-000000000101",
+    "settings": {
+      "PublicUrl:BaseUrl": "http://corporate.localhost:45847",
+      "Robots:ExtraDisallow": "/board-papers"
+    }
+  },
+  "items": []
+}

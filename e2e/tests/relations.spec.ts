@@ -1,8 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
 
-import { ADMIN_STATE } from '../support/admin';
+import { ADMIN_STATE, adminState } from '../support/admin';
 import { open } from '../support/helpers';
-import { faqs, faqTopics, GUID } from '../support/seed';
+import { GUID, SiteSeed } from '../support/seed';
+import { adminOrigin, sites } from '../support/sites';
+
+const { faqs, faqTopics } = new SiteSeed('shop');
 
 // Read-only checks of the content-relation admin surface for the seeded content: the generic children
 // panel a containment adds to the parent's edit screen, and the host FAQ → topic containment.
@@ -25,9 +28,9 @@ function panel(page: Page, heading: string) {
 }
 
 test.describe('children panel', () => {
-  test('the Test Articles list edit screen lists both articles and preselects itself on New', async ({ page }) => {
+  test('the News list edit screen lists both articles and preselects itself on New', async ({ page }) => {
     await open(page, '/wadmin/articlelists');
-    const href = await page.locator('a.admin-list-title', { hasText: 'Test Articles' }).getAttribute('href');
+    const href = await page.locator('a.admin-list-title', { hasText: /^\s*News\s*$/ }).getAttribute('href');
     const listId = new URL(href!, 'http://x').searchParams.get('list') ?? '';
     expect(listId).toMatch(GUID);
 
@@ -36,7 +39,7 @@ test.describe('children panel', () => {
     await expect(articles).toHaveCount(1);
     await expect(articles.locator('.card-header-title .tag')).toHaveText('2');
     const titles = (await articles.locator('tbody tr td:first-child a').allTextContents()).map((t) => t.trim());
-    expect(titles.sort()).toEqual(['First Seeded Article', 'Second Seeded Article']);
+    expect(titles.sort()).toEqual(['Reader Evening', 'Spring Issue Is Out']);
     await expect(articles.getByRole('link', { name: 'New Article' }))
       .toHaveAttribute('href', `/wadmin/articles/create?ArticleListId=${listId}`);
     // Not ordered: no Up/Down buttons.
@@ -45,7 +48,7 @@ test.describe('children panel', () => {
 
   test('New Article from the panel opens the form with the list preselected', async ({ page }) => {
     await open(page, '/wadmin/articlelists');
-    const href = await page.locator('a.admin-list-title', { hasText: 'Test Articles' }).getAttribute('href');
+    const href = await page.locator('a.admin-list-title', { hasText: /^\s*News\s*$/ }).getAttribute('href');
     const listId = new URL(href!, 'http://x').searchParams.get('list') ?? '';
 
     await open(page, `/wadmin/articles/create?ArticleListId=${listId}`);
@@ -54,6 +57,8 @@ test.describe('children panel', () => {
 });
 
 test.describe('FAQ topics (host containment)', () => {
+  test.use({ baseURL: adminOrigin(sites.shop), storageState: adminState(sites.shop) });
+
   test('/wadmin/faqtopics lists both seeded topics with their FAQ counts', async ({ page }) => {
     await open(page, '/wadmin/faqtopics');
     const rows = page.locator('table tbody tr');

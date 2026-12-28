@@ -1,0 +1,62 @@
+{
+  "site": {
+    "id": "517e0000-0000-4000-8000-000000000003",
+    "name": "Meridian Group",
+    "tenant": "7e4a0000-0000-4000-8000-000000000002",
+    "hostnames": [
+      {
+        "name": "corporate.localhost",
+        "kind": "Both"
+      }
+    ],
+    "cultures": [
+      {
+        "culture": "en-us",
+        "default": true
+      },
+      {
+        "culture": "zh-hans"
+      },
+      {
+        "culture": "fr"
+      }
+    ],
+    "publicTheme": "Corporate",
+    "adminTheme": "Corporate",
+    "defaultPageLayout": "@seed:c5ed0000-0000-4000-8000-000000000101"
+  },
+  "permissions": [
+    {
+      "id": "c8c8c8c8-0000-4000-8000-000000000001",
+      "role": "Press Officers",
+      "permission": "content.view",
+      "effect": "allow",
+      "target": "contentType",
+      "targetKey": "articles"
+    },
+    {
+      "id": "c8c8c8c8-0000-4000-8000-000000000002",
+      "role": "Press Officers",
+      "permission": "content.edit",
+      "effect": "allow",
+      "target": "contentType",
+      "targetKey": "articles"
+    },
+    {
+      "id": "c8c8c8c8-0000-4000-8000-000000000003",
+      "role": "Press Officers",
+      "permission": "content.publish",
+      "effect": "deny",
+      "target": "contentType",
+      "targetKey": "articles"
+    },
+    {
+      "id": "c8c8c8c8-0000-4000-8000-000000000004",
+      "role": "Press Officers",
+      "permission": "content.view",
+      "effect": "allow",
+      "item": "@seed:c2c2c2c2-0000-4000-8000-000000000004"
+    }
+  ],
+  "items": []
+}

@@ -1,0 +1,55 @@
+{
+  "site": {
+    "id": "517e0000-0000-4000-8000-000000000002",
+    "name": "Harbor Goods",
+    "hostnames": [
+      {
+        "name": "shop.localhost",
+        "kind": "Public"
+      },
+      {
+        "name": "admin.shop.localhost",
+        "kind": "Admin"
+      }
+    ],
+    "cultures": [
+      {
+        "culture": "en-us",
+        "default": true
+      },
+      {
+        "culture": "es"
+      },
+      {
+        "culture": "zh-hans",
+        "public": false
+      }
+    ],
+    "publicTheme": "Shop",
+    "defaultPageLayout": "@seed:c5ed0000-0000-4000-8000-000000000101"
+  },
+  "items": [
+    {
+      "id": "b3b3b3b3-0000-4000-8000-000000000001",
+      "contentType": "contentblocks",
+      "publish": true,
+      "fields": {
+        "title": "Shipping Note",
+        "slug": "shipping-note",
+        "content": "<p>Orders placed before noon leave the same day.</p>"
+      }
+    },
+    {
+      "id": "b3b3b3b3-0000-4000-8000-00000000000a",
+      "contentType": "images",
+      "publish": true,
+      "fields": {
+        "title": "Canvas Bag",
+        "slug": "canvas-bag",
+        "blobHash": "@media:media/test-pattern.png",
+        "altText": "A canvas bag",
+        "caption": "Waxed canvas, brass buckles."
+      }
+    }
+  ]
+}

@@ -1,13 +1,14 @@
 import { test, expect, request as playwrightRequest, type APIRequestContext } from '@playwright/test';
 
+import { KERNEL } from '../support/sites';
+
 // The host on WebWayCMS.Kernel alone (KernelHost/), on a database of its own that no admin host has touched.
-const KERNEL_URL = process.env.KERNEL_URL ?? 'http://localhost:45855';
 
 test.describe('kernel-only host', () => {
   let kernel: APIRequestContext;
 
   test.beforeAll(async () => {
-    kernel = await playwrightRequest.newContext({ baseURL: KERNEL_URL });
+    kernel = await playwrightRequest.newContext({ baseURL: KERNEL });
   });
 
   test.afterAll(async () => {

@@ -3,11 +3,10 @@ import { expect, request as playwrightRequest, test, type APIRequestContext } fr
 import { ADMIN_STATE } from '../support/admin';
 import { open } from '../support/helpers';
 import { McpClient } from '../support/mcp';
+import { RENDERING, WEB } from '../support/sites';
 
 // Redacting personal data on the Version history screen: the text leaves the item, its history, its route items and the
 // page that visitors already have in the cache. The page is purged at the end.
-const BASE_URL = process.env.BASE_URL ?? 'http://localhost:45847';
-const RENDERING_URL = process.env.RENDERING_URL ?? 'http://localhost:45854';
 
 test.use({ storageState: ADMIN_STATE });
 
@@ -18,8 +17,8 @@ test('redacts a page, its history, its route and its cached copy, and a later pu
     contexts.push(context);
     return context;
   };
-  const here = await visitor(BASE_URL);
-  const rendered = await visitor(RENDERING_URL);
+  const here = await visitor(WEB);
+  const rendered = await visitor(RENDERING);
   const mcp = await new McpClient(here).open();
   const name = `Zelda${Date.now()}`;
   const slug = `e2e-${name.toLowerCase()}`;

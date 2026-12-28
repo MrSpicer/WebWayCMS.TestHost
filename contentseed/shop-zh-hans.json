@@ -1,0 +1,43 @@
+{
+  "site": {
+    "id": "517e0000-0000-4000-8000-000000000002",
+    "name": "Harbor Goods",
+    "hostnames": [
+      {
+        "name": "shop.localhost",
+        "kind": "Public"
+      },
+      {
+        "name": "admin.shop.localhost",
+        "kind": "Admin"
+      }
+    ],
+    "cultures": [
+      {
+        "culture": "en-us",
+        "default": true
+      },
+      {
+        "culture": "es"
+      },
+      {
+        "culture": "zh-hans",
+        "public": false
+      }
+    ],
+    "publicTheme": "Shop",
+    "defaultPageLayout": "@seed:c5ed0000-0000-4000-8000-000000000101"
+  },
+  "items": [
+    {
+      "id": "b5b5b5b5-0000-4000-8000-000000000014",
+      "contentType": "pages",
+      "culture": "zh-hans",
+      "variantOf": "@seed:b2b2b2b2-0000-4000-8000-000000000003",
+      "publish": true,
+      "fields": {
+        "title": "我们的工坊"
+      }
+    }
+  ]
+}

@@ -2,10 +2,11 @@ import { expect, test, type Page } from '@playwright/test';
 
 import { ADMIN_STATE } from '../support/admin';
 import { open } from '../support/helpers';
+import { WEB } from '../support/sites';
 
 // The admin and the Identity pages load nothing from a public CDN but the rich text editor, and break no CSP rule: a
 // visitor's address goes to nobody else, and a blocked script would leave a screen half working.
-const ALLOWED_HOSTS = [new URL(process.env.BASE_URL ?? 'http://localhost:45847').host, 'cdn.ckeditor.com'];
+const ALLOWED_HOSTS = [new URL(WEB).host, 'cdn.ckeditor.com'];
 
 async function visit(page: Page, paths: string[]): Promise<void> {
   const problems: string[] = [];

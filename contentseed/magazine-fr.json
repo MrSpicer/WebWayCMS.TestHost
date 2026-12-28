@@ -1,0 +1,124 @@
+{
+  "site": {
+    "id": "517e0000-0000-4000-8000-000000000001",
+    "name": "Field Notes",
+    "default": true,
+    "hostnames": [
+      "localhost",
+      "127.0.0.1"
+    ],
+    "cultures": [
+      {
+        "culture": "en-us",
+        "default": true
+      },
+      {
+        "culture": "fr"
+      },
+      {
+        "culture": "fr-ca"
+      }
+    ],
+    "publicTheme": "Magazine",
+    "defaultPageLayout": "@seed:c5ed0000-0000-4000-8000-000000000101"
+  },
+  "items": [
+    {
+      "id": "a5a5a5a5-0000-4000-8000-000000000001",
+      "contentType": "pages",
+      "culture": "fr",
+      "variantOf": "@seed:c5ed0000-0000-4000-8000-000000000002",
+      "publish": true,
+      "related": {
+        "RouteIds": {
+          "navigationName": "Accueil"
+        }
+      },
+      "fields": {
+        "title": "Accueil"
+      }
+    },
+    {
+      "id": "a5a5a5a5-0000-4000-8000-000000000002",
+      "contentType": "contentzoneitems",
+      "culture": "fr",
+      "variantOf": "@seed:a4a4a4a4-0000-4000-8000-000000000001",
+      "zone": {
+        "page": "@seed:c5ed0000-0000-4000-8000-000000000002",
+        "slot": "Main"
+      },
+      "fields": {
+        "componentName": "RichText",
+        "componentPropertiesJson": "{\"Content\":\"<h1>Field Notes</h1><p>Des récits lents par temps rapide.</p>\"}",
+        "isActive": true
+      }
+    },
+    {
+      "id": "a5a5a5a5-0000-4000-8000-000000000003",
+      "contentType": "pages",
+      "culture": "fr",
+      "variantOf": "@seed:a2a2a2a2-0000-4000-8000-000000000003",
+      "publish": true,
+      "fields": {
+        "title": "À propos",
+        "slug": "a-propos",
+        "configurationJson": "{\"seoTitle\": \"À propos de Field Notes\", \"metaDescription\": \"Qui écrit Field Notes, et pourquoi.\", \"keywords\": \"outdoors, stories\", \"canonicalUrl\": \"https://fieldnotes.example/fr/a-propos\", \"socialTitle\": \"À la rencontre de Field Notes\", \"socialDescription\": \"Celles et ceux derrière les récits.\", \"socialImageNodeId\": \"@seed:a3a3a3a3-0000-4000-8000-00000000000a\", \"style\": \".about-lede { font-weight: 700; }\", \"meta\": \"<meta name=\\\"author\\\" content=\\\"Field Notes\\\">\"}"
+      }
+    },
+    {
+      "id": "a5a5a5a5-0000-4000-8000-000000000004",
+      "contentType": "contentzoneitems",
+      "culture": "fr",
+      "variantOf": "@seed:a4a4a4a4-0000-4000-8000-000000000005",
+      "zone": {
+        "page": "@seed:a2a2a2a2-0000-4000-8000-000000000003",
+        "slot": "Main"
+      },
+      "fields": {
+        "componentName": "RichText",
+        "componentPropertiesJson": "{\"Content\":\"<p class=\\\"about-lede\\\">Field Notes est écrit par ceux qui y étaient.</p>\"}",
+        "isActive": true
+      }
+    },
+    {
+      "id": "a5a5a5a5-0000-4000-8000-000000000005",
+      "contentType": "pages",
+      "culture": "fr",
+      "variantOf": "@seed:a2a2a2a2-0000-4000-8000-000000000001",
+      "publish": true,
+      "fields": {
+        "title": "Récits",
+        "slug": "recits"
+      }
+    },
+    {
+      "id": "a5a5a5a5-0000-4000-8000-000000000006",
+      "contentType": "articles",
+      "culture": "fr",
+      "variantOf": "@seed:a3a3a3a3-0000-4000-8000-000000000015",
+      "publish": true,
+      "fields": {
+        "title": "La traversée du champ de glace",
+        "slug": "traversee-du-champ-de-glace",
+        "summary": "Trois jours à pied sur la vieille glace.",
+        "body": "<p>Nous avons quitté le refuge avant le jour.</p>"
+      }
+    },
+    {
+      "id": "a5a5a5a5-0000-4000-8000-000000000007",
+      "contentType": "contentzoneitems",
+      "culture": "fr",
+      "variantOf": "@seed:a4a4a4a4-0000-4000-8000-000000000003",
+      "zone": {
+        "page": "@seed:a2a2a2a2-0000-4000-8000-000000000001",
+        "slot": "Main"
+      },
+      "fields": {
+        "componentName": "Article",
+        "componentPropertiesJson": "{\"ArticleListId\":\"@seed:a3a3a3a3-0000-4000-8000-000000000014\",\"MaxItems\":10,\"SortOrder\":\"newest\",\"ListViewName\":\"Cards\"}",
+        "isActive": true,
+        "metadataJson": "{\"DisplayMode\":\"List\"}"
+      }
+    }
+  ]
+}

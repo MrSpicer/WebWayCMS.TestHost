@@ -37,6 +37,6 @@ table { display: block; overflow-x: auto; }
 
 .site-header { background: #17263c; color: #fff; }
 .site-header a { color: #fff; }
-.faq-list details { border-bottom: 1px solid #c9d1dc; padding: .75rem 0; }
-.faq-list summary { cursor: pointer; font-weight: 700; }
+.faq-accordion-item { border-bottom: 1px solid #c9d1dc; padding: .75rem 0; }
+.faq-accordion-item summary { cursor: pointer; font-weight: 700; }
 .shop-text { border-left: 4px solid var(--accent); padding-left: 1rem; }

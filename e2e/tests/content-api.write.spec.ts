@@ -5,13 +5,13 @@ import { ADMIN_STATE } from '../support/admin';
 import { open } from '../support/helpers';
 import { McpClient } from '../support/mcp';
 import { GUID } from '../support/seed';
+import { WEB } from '../support/sites';
 
 // The management API (/api/content) on a live host: the same work as through MCP, who may do it, and how it refuses.
 // Everything is titled "E2E Api …" (slugs e2e-api-…) and swept before and after.
 test.use({ storageState: ADMIN_STATE });
 test.describe.configure({ mode: 'default' });
 
-const BASE_URL = process.env.BASE_URL ?? 'http://localhost:45847';
 const ADMIN_TOKEN = process.env.MCP_APIKEY ?? '9d7437edbe9cd29b4b71f53a51b66378bc3b1808355a7e47';
 const API = '/api/content';
 const PREFIX = 'E2E Api ';
@@ -26,7 +26,7 @@ let memberToken: string;
 /** A context without cookies that sends `token`, to `host` when given. */
 async function client(token?: string, host?: string): Promise<APIRequestContext> {
   return playwrightRequest.newContext({
-    baseURL: BASE_URL,
+    baseURL: WEB,
     storageState: { cookies: [], origins: [] },
     extraHTTPHeaders: { ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(host ? { Host: host } : {}) },
   });
@@ -66,7 +66,7 @@ async function createBlock(title: string, content = '<p>one</p>'): Promise<strin
 
 /** The page's Main zone, which its first widget makes: that widget is added as the zone editor adds one. */
 async function zoneOf(pageId: string): Promise<string> {
-  const context = await member.context().browser()!.newContext({ baseURL: BASE_URL, storageState: ADMIN_STATE });
+  const context = await member.context().browser()!.newContext({ baseURL: WEB, storageState: ADMIN_STATE });
   const page = await context.newPage();
   await open(page, '/wadmin');
   const added = await context.request.post('/api/contentzones/items', {
@@ -109,16 +109,16 @@ test('the same work through REST and through MCP gives the same item', async () 
   await mcp.call('update_content', { contentType: 'contentblocks', id: tool, fields: { content: '<p>two</p>' } });
   await json(await api.post(`${API}/items/contentblocks/${rest}/publish`));
   await mcp.call('publish_content', { contentType: 'contentblocks', nodeId: tool });
-  await json(await api.post(`${API}/items/contentblocks/${rest}/variants`, { data: { culture: 'fr-ca' } }), 201);
-  await mcp.call('create_variant', { contentType: 'contentblocks', nodeId: tool, culture: 'fr-ca' });
-  await json(await api.patch(`${API}/items/contentblocks/${rest}?culture=fr-ca`, { data: { content: '<p>deux</p>' } }));
-  await mcp.call('update_content', { contentType: 'contentblocks', id: tool, fields: { content: '<p>deux</p>' }, culture: 'fr-ca' });
+  await json(await api.post(`${API}/items/contentblocks/${rest}/variants`, { data: { culture: 'fr' } }), 201);
+  await mcp.call('create_variant', { contentType: 'contentblocks', nodeId: tool, culture: 'fr' });
+  await json(await api.patch(`${API}/items/contentblocks/${rest}?culture=fr`, { data: { content: '<p>deux</p>' } }));
+  await mcp.call('update_content', { contentType: 'contentblocks', id: tool, fields: { content: '<p>deux</p>' }, culture: 'fr' });
 
   // The state and the history, read by each through the other.
   const state = async (id: string) => json(await api.get(`${API}/items/contentblocks/${id}/state`));
   const shape = (s: any) => ({ ...s, variants: s.variants.map(({ culture, segment, isPublished, hasUnpublishedChanges }: any) => ({ culture, segment, isPublished, hasUnpublishedChanges })) });
   expect(shape(await state(rest))).toEqual(shape(await state(tool)));
-  for (const culture of ['', 'fr-ca']) {
+  for (const culture of ['', 'fr']) {
     const read = async (id: string) => (await json(await api.get(`${API}/items/contentblocks/${id}?culture=${culture}`))).content;
     expect(await read(rest)).toBe(await read(tool));
     expect((await mcp.call('get_content', { contentType: 'contentblocks', id: rest, ...(culture ? { culture } : {}) })).content).toBe(await read(rest));
@@ -180,9 +180,9 @@ test('a page takes children, which move; the widgets of a zone take an order', a
 
 test("a write without a culture changes the default language, whatever the admin's language cookie says", async ({ page }) => {
   const id = await createBlock('Cookie');
-  await json(await api.post(`${API}/items/contentblocks/${id}/variants`, { data: { culture: 'fr-ca' } }), 201);
+  await json(await api.post(`${API}/items/contentblocks/${id}/variants`, { data: { culture: 'fr' } }), 201);
   await open(page, '/wadmin');
-  await page.context().addCookies([{ name: 'wwc_admin_culture', value: 'fr-ca', url: BASE_URL }]);
+  await page.context().addCookies([{ name: 'wwc_admin_culture', value: 'fr', url: WEB }]);
   const token = await page.locator('meta[name="csrf-token"]').getAttribute('content');
 
   const saved = await page.request.patch(`${API}/items/contentblocks/${id}`, {
@@ -192,7 +192,7 @@ test("a write without a culture changes the default language, whatever the admin
 
   expect(saved.status(), await saved.text()).toBe(200);
   expect((await json(await api.get(`${API}/items/contentblocks/${id}`))).content).toBe('<p>default</p>');
-  expect((await json(await api.get(`${API}/items/contentblocks/${id}?culture=fr-ca`))).content).toBe('<p>one</p>');
+  expect((await json(await api.get(`${API}/items/contentblocks/${id}?culture=fr`))).content).toBe('<p>one</p>');
   expect(await problem(await api.get(`${API}/items/contentblocks/${id}?culture=xx`), 400)).toContain('xx');
 });
 
@@ -268,15 +268,15 @@ test('a cookie write needs the antiforgery header, and no sign-in is a 401 rathe
 });
 
 test('tokens are refused while the switch is off, on another site and on a public name', async ({ page }) => {
-  const second = await createToken(page, `${PREFIX}second ${run}`, { site: 'Second Site' });
-  const there = await client(second, 'admin.second.localhost');
+  const second = await createToken(page, `${PREFIX}second ${run}`, { site: 'Harbor Goods' });
+  const there = await client(second, 'admin.shop.localhost');
   const here = await client(second);
-  const publicName = await client(ADMIN_TOKEN, 'second.localhost');
+  const publicName = await client(ADMIN_TOKEN, 'shop.localhost');
   await json(await there.get(`${API}/types`));
   await problem(await here.get(`${API}/types`), 403);
   expect((await publicName.get(`${API}/types`)).status()).toBe(404);
 
-  const secondSite = (await mcp.call('list_sites', {})).find((s: { name: string }) => s.name === 'Second Site');
+  const secondSite = (await mcp.call('list_sites', {})).find((s: { name: string }) => s.name === 'Harbor Goods');
   try {
     await mcp.call('set_site_setting', { scopeId: secondSite.id, key: 'ContentApi:Enabled', value: 'false' });
     await expect.poll(async () => (await there.get(`${API}/types`)).status()).toBe(403);

@@ -3,6 +3,7 @@ import { expect, request as playwrightRequest, test, type APIRequestContext, typ
 import { ADMIN_STATE } from '../support/admin';
 import { open } from '../support/helpers';
 import { McpClient } from '../support/mcp';
+import { WEB } from '../support/sites';
 
 // Writes in the admin's languages: two tabs in different languages each save to their own variant, and a dimmed
 // (untranslated) row is translated and published from the French list. Everything it adds is "E2E Lang …" (a prefix
@@ -41,7 +42,7 @@ async function pickLanguage(page: Page, culture: string, lang: RegExp): Promise<
 }
 
 test.beforeAll(async () => {
-  api = await playwrightRequest.newContext({ baseURL: process.env.BASE_URL ?? 'http://localhost:45847' });
+  api = await playwrightRequest.newContext({ baseURL: WEB });
   mcp = await new McpClient(api).open();
   await sweep();
 });
@@ -58,7 +59,7 @@ test('two tabs in different languages each save to their own variant', async ({ 
   // Tab A loads the English form; then tab B switches the (shared) cookie to French and opens the same item.
   await open(page, `/wadmin/pages/edit/${id}`);
   const french = await context.newPage();
-  await pickLanguage(french, 'fr-ca', /^fr/i);
+  await pickLanguage(french, 'fr', /^fr/i);
   await open(french, `/wadmin/pages/edit/${id}`);
 
   const english = `${PREFIX}Tabs EN ${Date.now()}`;
@@ -73,12 +74,12 @@ test('two tabs in different languages each save to their own variant', async ({ 
   await expect(french).toHaveURL(/\/wadmin\/pages$/);
 
   expect((await mcp.call('get_content', { contentType: 'pages', id })).title).toBe(english);
-  expect((await mcp.call('get_content', { contentType: 'pages', id, culture: 'fr-ca' })).title).toBe(frenchTitle);
+  expect((await mcp.call('get_content', { contentType: 'pages', id, culture: 'fr' })).title).toBe(frenchTitle);
 });
 
 test('a dimmed row is translated and goes live from the French list', async ({ page }) => {
   const id = await createPage('Row', true);
-  await pickLanguage(page, 'fr-ca', /^fr/i);
+  await pickLanguage(page, 'fr', /^fr/i);
 
   await open(page, '/wadmin/pages');
   const row = page.locator('tr', { has: page.locator(`a[href$="/wadmin/pages/edit/${id}"]`) });

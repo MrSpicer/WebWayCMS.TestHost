@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 import { open } from '../support/helpers';
+import { allSites, publicOrigin, sites } from '../support/sites';
 
 // The CMS default Content-Security-Policy (CspPolicyBuilder; the TestHost configures no "Csp" section).
 const DEFAULT_CSP =
@@ -9,7 +10,8 @@ const DEFAULT_CSP =
   "img-src 'self' data: https://cdn.ckeditor.com; font-src 'self'; " +
   "connect-src 'self' https://proxy-event.ckeditor.com; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'";
 
-const PUBLIC_PAGES = ['/faq-test', '/zones', '/zones-landing', '/configured', '/articles-test'];
+const PUBLIC_PAGES = allSites.flatMap((site) => ['/', site.pages[0]].map((path) => publicOrigin(site) + path))
+  .concat(`${publicOrigin(sites.campaign)}/lab/fields`);
 
 test.describe('security headers', () => {
   for (const url of PUBLIC_PAGES) {

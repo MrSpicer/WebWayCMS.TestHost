@@ -1,0 +1,101 @@
+{
+  "site": {
+    "id": "517e0000-0000-4000-8000-000000000002",
+    "name": "Harbor Goods",
+    "hostnames": [
+      {
+        "name": "shop.localhost",
+        "kind": "Public"
+      },
+      {
+        "name": "admin.shop.localhost",
+        "kind": "Admin"
+      }
+    ],
+    "cultures": [
+      {
+        "culture": "en-us",
+        "default": true
+      },
+      {
+        "culture": "es"
+      },
+      {
+        "culture": "zh-hans",
+        "public": false
+      }
+    ],
+    "publicTheme": "Shop",
+    "defaultPageLayout": "@seed:c5ed0000-0000-4000-8000-000000000101"
+  },
+  "items": [
+    {
+      "id": "b5b5b5b5-0000-4000-8000-000000000001",
+      "contentType": "pages",
+      "culture": "es",
+      "variantOf": "@seed:c5ed0000-0000-4000-8000-000000000002",
+      "publish": true,
+      "related": {
+        "RouteIds": {
+          "navigationName": "Inicio"
+        }
+      },
+      "fields": {
+        "title": "Inicio"
+      }
+    },
+    {
+      "id": "b5b5b5b5-0000-4000-8000-000000000002",
+      "contentType": "contentzoneitems",
+      "culture": "es",
+      "variantOf": "@seed:b4b4b4b4-0000-4000-8000-000000000001",
+      "zone": {
+        "page": "@seed:c5ed0000-0000-4000-8000-000000000002",
+        "slot": "Main"
+      },
+      "fields": {
+        "componentName": "RichText",
+        "componentPropertiesJson": "{\"Content\":\"<h1>Harbor Goods</h1><p>Equipo para quien trabaja al aire libre.</p>\"}",
+        "isActive": true
+      }
+    },
+    {
+      "id": "b5b5b5b5-0000-4000-8000-000000000003",
+      "contentType": "pages",
+      "culture": "es",
+      "variantOf": "@seed:b2b2b2b2-0000-4000-8000-000000000003",
+      "publish": true,
+      "fields": {
+        "title": "Nuestro taller",
+        "slug": "taller"
+      }
+    },
+    {
+      "id": "b5b5b5b5-0000-4000-8000-000000000004",
+      "contentType": "contentzoneitems",
+      "culture": "es",
+      "variantOf": "@seed:b4b4b4b4-0000-4000-8000-00000000000a",
+      "zone": {
+        "page": "@seed:b2b2b2b2-0000-4000-8000-000000000003",
+        "slot": "Main"
+      },
+      "fields": {
+        "componentName": "RichText",
+        "componentPropertiesJson": "{\"Content\":\"<h1>Nuestro taller</h1><p>Todo se corta y se cose junto al puerto.</p>\"}",
+        "isActive": true
+      }
+    },
+    {
+      "id": "b5b5b5b5-0000-4000-8000-000000000005",
+      "contentType": "faqs",
+      "culture": "es",
+      "variantOf": "@seed:11111111-0000-4000-8000-000000000001",
+      "publish": true,
+      "fields": {
+        "title": "Restablecer contraseña",
+        "question": "¿Cómo restablezco mi contraseña?",
+        "answer": "<p>Elija <em>¿Olvidó su contraseña?</em> en la página de acceso.</p>"
+      }
+    }
+  ]
+}

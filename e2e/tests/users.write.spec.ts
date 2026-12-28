@@ -1,7 +1,7 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
 
 import { confirm, expectSignedIn, login, PASSWORD, register, submitLogin } from '../support/account';
-import { ADMIN_STATE } from '../support/admin';
+import { ADMIN_EMAIL, ADMIN_PASSWORD, ADMIN_STATE } from '../support/admin';
 import { linkFrom, waitForMails } from '../support/mail';
 
 // User management through the seeded /wadmin/users page (the Users widget in List mode, which owns
@@ -12,8 +12,6 @@ import { linkFrom, waitForMails } from '../support/mail';
 test.use({ storageState: ADMIN_STATE });
 test.describe.configure({ mode: 'serial' });
 
-const ADMIN_EMAIL = process.env.ADMIN_EMAIL ?? 'admin@example.com';
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD ?? 'XKX%aeOtKcte7jBcHn';
 const USERS = '/wadmin/users';
 const ROLES = '/wadmin/roles';
 const run = String(1e13 - Date.now());

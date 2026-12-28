@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test';
 
-const SECOND = process.env.SECOND_URL ?? 'http://second.localhost:45847';
+import { publicOrigin, sites } from '../support/sites';
+
+const SHOP = publicOrigin(sites.shop);
 
 test.describe('cookie consent (read-only)', () => {
   test('the banner is shown and no gated script or embed loads before consent, also on a cached page', async ({ page }) => {
@@ -9,7 +11,7 @@ test.describe('cookie consent (read-only)', () => {
       if (request.url().includes('/_diag/consent-')) gatedRequests.push(request.url());
     });
 
-    await page.goto(`${SECOND}/privacy`);
+    await page.goto(`${SHOP}/privacy`);
     const banner = page.locator('[data-cms-consent-banner]');
     await expect(banner).toBeVisible();
     await expect(page.locator('[data-consent-choice="statistics"]')).not.toBeChecked();
@@ -30,7 +32,7 @@ test.describe('cookie consent (read-only)', () => {
   });
 
   test('accepting a category loads its script, rejecting withdraws it and deletes its cookies', async ({ page }) => {
-    await page.goto(`${SECOND}/privacy`);
+    await page.goto(`${SHOP}/privacy`);
     await expect(page.locator('[data-cms-consent-banner]')).toBeVisible();
     await page.evaluate(() => { document.cookie = 'ww_test_statistics=1; Path=/; SameSite=Lax'; });
 
@@ -61,7 +63,7 @@ test.describe('cookie consent (read-only)', () => {
     page.on('request', (request) => {
       if (request.url().includes('/_diag/consent-')) gatedRequests.push(request.url());
     });
-    await page.goto(`${SECOND}/privacy`);
+    await page.goto(`${SHOP}/privacy`);
     await expect(page.locator('[data-cms-consent-banner]')).toBeVisible();
 
     await page.locator('[data-cms-consent-reject]').click();

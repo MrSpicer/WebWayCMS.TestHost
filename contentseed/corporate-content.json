@@ -1,0 +1,79 @@
+{
+  "site": {
+    "id": "517e0000-0000-4000-8000-000000000003",
+    "name": "Meridian Group",
+    "tenant": "7e4a0000-0000-4000-8000-000000000002",
+    "hostnames": [
+      {
+        "name": "corporate.localhost",
+        "kind": "Both"
+      }
+    ],
+    "cultures": [
+      {
+        "culture": "en-us",
+        "default": true
+      },
+      {
+        "culture": "zh-hans"
+      },
+      {
+        "culture": "fr"
+      }
+    ],
+    "publicTheme": "Corporate",
+    "adminTheme": "Corporate",
+    "defaultPageLayout": "@seed:c5ed0000-0000-4000-8000-000000000101"
+  },
+  "items": [
+    {
+      "id": "c3c3c3c3-0000-4000-8000-00000000000a",
+      "contentType": "images",
+      "publish": true,
+      "fields": {
+        "title": "Container Port",
+        "slug": "container-port",
+        "blobHash": "@media:media/test-pattern.png",
+        "altText": "A container port",
+        "caption": "The east terminal."
+      }
+    },
+    {
+      "id": "c3c3c3c3-0000-4000-8000-000000000014",
+      "contentType": "articlelists",
+      "publish": true,
+      "fields": {
+        "title": "Press releases",
+        "slug": "press-releases"
+      }
+    },
+    {
+      "id": "c3c3c3c3-0000-4000-8000-000000000015",
+      "contentType": "articles",
+      "publish": true,
+      "fields": {
+        "title": "East Terminal Opens",
+        "slug": "east-terminal-opens",
+        "articleListId": "@seed:c3c3c3c3-0000-4000-8000-000000000014",
+        "summary": "The east terminal is open to traffic.",
+        "body": "<p>The first ship docked on Monday.</p>",
+        "authorName": "Press Office",
+        "publicationDate": "2026-02-01T09:00:00"
+      }
+    },
+    {
+      "id": "c3c3c3c3-0000-4000-8000-000000000016",
+      "contentType": "articles",
+      "publish": true,
+      "fields": {
+        "title": "Rail Link Approved",
+        "slug": "rail-link-approved",
+        "articleListId": "@seed:c3c3c3c3-0000-4000-8000-000000000014",
+        "summary": "Work on the rail link starts in May.",
+        "body": "<p>The link will be nine kilometres long.</p>",
+        "authorName": "Press Office",
+        "publicationDate": "2026-04-01T09:00:00"
+      }
+    }
+  ]
+}

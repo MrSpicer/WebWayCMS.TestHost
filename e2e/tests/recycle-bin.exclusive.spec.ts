@@ -3,21 +3,20 @@ import { expect, request as playwrightRequest, test } from '@playwright/test';
 import { ADMIN_STATE } from '../support/admin';
 import { open } from '../support/helpers';
 import { McpClient } from '../support/mcp';
-
-const BASE_URL = process.env.BASE_URL ?? 'http://localhost:45847';
+import { WEB } from '../support/sites';
 
 test.use({ storageState: ADMIN_STATE });
 
 // Emptying takes everything in the site's bin, so it runs after the write specs, which bin and restore their own items.
 test('Empty bin deletes every entry for good, a translation deleted before its page included', async ({ page }) => {
-  const api = await playwrightRequest.newContext({ baseURL: BASE_URL });
+  const api = await playwrightRequest.newContext({ baseURL: WEB });
   try {
     const mcp = await new McpClient(api).open();
     const create = async (title: string) =>
       (await mcp.call('create_content', { contentType: 'contentblocks', fields: { title, content: '<p>bin</p>' } })).nodeId as string;
     const translated = await create('E2E Empty Translated');
-    await mcp.call('create_variant', { contentType: 'contentblocks', nodeId: translated, culture: 'fr-ca' });
-    await mcp.call('delete_variant', { contentType: 'contentblocks', nodeId: translated, culture: 'fr-ca' });
+    await mcp.call('create_variant', { contentType: 'contentblocks', nodeId: translated, culture: 'fr' });
+    await mcp.call('delete_variant', { contentType: 'contentblocks', nodeId: translated, culture: 'fr' });
     await mcp.call('delete_content', { contentType: 'contentblocks', id: translated });
     await mcp.call('delete_content', { contentType: 'contentblocks', id: await create('E2E Empty Other') });
     const total = async () => (await mcp.call('list_deleted_content', { take: 1 })).total as number;

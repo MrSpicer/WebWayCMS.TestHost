@@ -2,6 +2,7 @@ import { expect, type Browser, type Page } from '@playwright/test';
 
 import { linkFrom, waitForMails } from './mail';
 import type { McpClient } from './mcp';
+import { WEB } from './sites';
 
 /** Meets the CMS password policy: 12+ characters with upper, lower, digit and symbol. */
 export const PASSWORD = 'E2e-Account-Pass1!';
@@ -53,23 +54,37 @@ export async function confirm(page: Page, link: string): Promise<void> {
   await expect(page.getByText('Thank you for confirming your email.')).toBeVisible();
 }
 
-/** A newly registered, confirmed user with `role`, signed in on a context of its own. */
-export async function signedInAs(browser: Browser, mcp: McpClient, role: string): Promise<Page> {
-  const context = await browser.newContext({
-    baseURL: process.env.BASE_URL ?? 'http://localhost:45847',
-    storageState: { cookies: [], origins: [] },
-  });
+/** The id of the user with an email address. */
+export async function userIdOf(mcp: McpClient, email: string): Promise<string> {
+  for (let skip = 0; ; skip += 200) {
+    const users = await mcp.call('list_users', { skip, take: 200 });
+    const user = users.items.find((u: { email: string }) => u.email.toLowerCase() === email.toLowerCase());
+    if (user) return user.userId;
+    if (skip + 200 >= users.total) throw new Error(`user ${email} not listed`);
+  }
+}
+
+/** A newly registered, confirmed user, signed in on a context of its own (Magazine). */
+export async function newUser(browser: Browser): Promise<{ page: Page; email: string }> {
+  const context = await browser.newContext({ baseURL: WEB, storageState: { cookies: [], origins: [] } });
   const page = await context.newPage();
   const email = uniqueEmail();
   await register(page, email);
   await confirm(page, await linkFrom((await waitForMails(email, 'Confirm your email'))[0]));
-  let userId: string | undefined;
-  for (let skip = 0; !userId; skip += 200) {
-    const users = await mcp.call('list_users', { skip, take: 200 });
-    userId = users.items.find((u: { email: string }) => u.email === email)?.userId;
-    if (!userId && skip + 200 >= users.total) throw new Error(`user ${email} not listed`);
-  }
-  await mcp.call('set_user_roles', { userId, roles: [role] });
+  await login(page, email);
+  return { page, email };
+}
+
+/** A newly registered, confirmed user with `role`, signed in on a context of its own. */
+export async function signedInAs(browser: Browser, mcp: McpClient, role: string, email = uniqueEmail()): Promise<Page> {
+  const context = await browser.newContext({
+    baseURL: WEB,
+    storageState: { cookies: [], origins: [] },
+  });
+  const page = await context.newPage();
+  await register(page, email);
+  await confirm(page, await linkFrom((await waitForMails(email, 'Confirm your email'))[0]));
+  await mcp.call('set_user_roles', { userId: await userIdOf(mcp, email), roles: [role] });
   await login(page, email);
   return page;
 }

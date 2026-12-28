@@ -1,0 +1,74 @@
+{
+  "site": {
+    "id": "517e0000-0000-4000-8000-000000000004",
+    "name": "Launch Week",
+    "tenant": "7e4a0000-0000-4000-8000-000000000002",
+    "hostnames": [
+      {
+        "name": "campaign.localhost",
+        "kind": "Public"
+      },
+      {
+        "name": "admin.campaign.localhost",
+        "kind": "Admin"
+      }
+    ],
+    "cultures": [
+      {
+        "culture": "en-us",
+        "default": true
+      }
+    ],
+    "defaultPageLayout": "@seed:c5ed0000-0000-4000-8000-000000000101"
+  },
+  "items": [
+    {
+      "id": "d2d2d2d2-0000-4000-8000-000000000003",
+      "contentType": "pages",
+      "publish": true,
+      "fields": {
+        "title": "Launch Week",
+        "slug": "launch-week",
+        "controllerName": "ZoneShowcasePage",
+        "viewName": "TwoColumn",
+        "configurationJson": "{\"heading\":\"Launch Week\",\"showDiagnostics\":true,\"note\":\"Five days, five releases.\"}"
+      }
+    },
+    {
+      "id": "d2d2d2d2-0000-4000-8000-000000000004",
+      "contentType": "pages",
+      "publish": true,
+      "fields": {
+        "title": "Sign Up",
+        "slug": "sign-up",
+        "controllerName": "ZoneShowcasePage",
+        "viewName": "Landing",
+        "configurationJson": "{\"heading\":\"Be first in line\",\"showDiagnostics\":false,\"note\":\"One email a day.\"}"
+      }
+    },
+    {
+      "id": "d2d2d2d2-0000-4000-8000-000000000009",
+      "contentType": "pages",
+      "publish": true,
+      "fields": {
+        "title": "Wide Page",
+        "slug": "wide",
+        "controllerName": "GenericPage",
+        "viewName": "Default",
+        "configurationJson": "{\"pageLayoutNodeId\":\"@seed:d1d1d1d1-0000-4000-8000-000000000001\"}"
+      }
+    },
+    {
+      "id": "d2d2d2d2-0000-4000-8000-00000000000a",
+      "contentType": "pages",
+      "publish": true,
+      "fields": {
+        "title": "Own Layout",
+        "slug": "own-layout",
+        "controllerName": "ZoneShowcasePage",
+        "viewName": "OwnLayout",
+        "configurationJson": "{\"heading\":\"Own Layout\",\"pageLayoutNodeId\":\"@seed:d1d1d1d1-0000-4000-8000-000000000001\"}"
+      }
+    }
+  ]
+}

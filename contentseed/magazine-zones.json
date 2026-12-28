@@ -1,0 +1,185 @@
+{
+  "site": {
+    "id": "517e0000-0000-4000-8000-000000000001",
+    "name": "Field Notes",
+    "default": true,
+    "hostnames": [
+      "localhost",
+      "127.0.0.1"
+    ],
+    "cultures": [
+      {
+        "culture": "en-us",
+        "default": true
+      },
+      {
+        "culture": "fr"
+      },
+      {
+        "culture": "fr-ca"
+      }
+    ],
+    "publicTheme": "Magazine",
+    "defaultPageLayout": "@seed:c5ed0000-0000-4000-8000-000000000101"
+  },
+  "items": [
+    {
+      "id": "a4a4a4a4-0000-4000-8000-000000000001",
+      "contentType": "contentzoneitems",
+      "zone": {
+        "page": "@seed:c5ed0000-0000-4000-8000-000000000002",
+        "slot": "Main"
+      },
+      "fields": {
+        "componentName": "RichText",
+        "componentPropertiesJson": "{\"Content\":\"<h1>Field Notes</h1><p>Slow stories from fast weather.</p>\"}",
+        "isActive": true
+      }
+    },
+    {
+      "id": "a4a4a4a4-0000-4000-8000-000000000002",
+      "contentType": "contentzoneitems",
+      "zone": {
+        "page": "@seed:c5ed0000-0000-4000-8000-000000000002",
+        "slot": "Main"
+      },
+      "fields": {
+        "componentName": "Image",
+        "componentPropertiesJson": "{\"ImageNodeId\":\"@seed:a3a3a3a3-0000-4000-8000-00000000000a\",\"ShowCaption\":true}",
+        "isActive": true
+      }
+    },
+    {
+      "id": "a4a4a4a4-0000-4000-8000-000000000003",
+      "contentType": "contentzoneitems",
+      "zone": {
+        "page": "@seed:a2a2a2a2-0000-4000-8000-000000000001",
+        "slot": "Main"
+      },
+      "fields": {
+        "componentName": "Article",
+        "componentPropertiesJson": "{\"ArticleListId\":\"@seed:a3a3a3a3-0000-4000-8000-000000000014\",\"MaxItems\":10,\"SortOrder\":\"newest\",\"ListViewName\":\"Cards\"}",
+        "isActive": true,
+        "metadataJson": "{\"DisplayMode\":\"List\"}"
+      }
+    },
+    {
+      "id": "a4a4a4a4-0000-4000-8000-000000000004",
+      "contentType": "contentzoneitems",
+      "zone": {
+        "page": "@seed:a2a2a2a2-0000-4000-8000-000000000002",
+        "slot": "Main"
+      },
+      "fields": {
+        "componentName": "Article",
+        "componentPropertiesJson": "{\"ArticleListId\":\"@seed:a3a3a3a3-0000-4000-8000-00000000001e\",\"MaxItems\":10,\"SortOrder\":\"newest\"}",
+        "isActive": true,
+        "metadataJson": "{\"DisplayMode\":\"List\"}"
+      }
+    },
+    {
+      "id": "a4a4a4a4-0000-4000-8000-000000000005",
+      "contentType": "contentzoneitems",
+      "zone": {
+        "page": "@seed:a2a2a2a2-0000-4000-8000-000000000003",
+        "slot": "Main"
+      },
+      "fields": {
+        "componentName": "RichText",
+        "componentPropertiesJson": "{\"Content\":\"<p class=\\\"about-lede\\\">Field Notes is written by people who were there.</p>\"}",
+        "isActive": true
+      }
+    },
+    {
+      "id": "a4a4a4a4-0000-4000-8000-000000000006",
+      "contentType": "contentzoneitems",
+      "zone": {
+        "page": "@seed:a2a2a2a2-0000-4000-8000-000000000004",
+        "slot": "Main"
+      },
+      "fields": {
+        "componentName": "RichText",
+        "componentPropertiesJson": "{\"Content\":\"<p>Ada Fell and Bo Lind edit the magazine.</p>\"}",
+        "isActive": true
+      }
+    },
+    {
+      "id": "a4a4a4a4-0000-4000-8000-000000000007",
+      "contentType": "contentzoneitems",
+      "zone": {
+        "page": "@seed:a2a2a2a2-0000-4000-8000-000000000005",
+        "slot": "Main"
+      },
+      "fields": {
+        "componentName": "Layout",
+        "componentPropertiesJson": "{\"ViewName\":\"TwoColumnSidebar\"}",
+        "isActive": true
+      }
+    },
+    {
+      "id": "a4a4a4a4-0000-4000-8000-000000000008",
+      "contentType": "contentzoneitems",
+      "zone": {
+        "item": "@seed:a4a4a4a4-0000-4000-8000-000000000007",
+        "slot": "Main"
+      },
+      "fields": {
+        "componentName": "RichText",
+        "componentPropertiesJson": "{\"Content\":\"<h1>Winter Crossing</h1><p>A feature in one long page.</p>\"}",
+        "isActive": true
+      }
+    },
+    {
+      "id": "a4a4a4a4-0000-4000-8000-000000000009",
+      "contentType": "contentzoneitems",
+      "zone": {
+        "item": "@seed:a4a4a4a4-0000-4000-8000-000000000007",
+        "slot": "Sidebar"
+      },
+      "fields": {
+        "componentName": "ContentBlock",
+        "componentPropertiesJson": "{\"ContentBlockID\":\"@seed:a3a3a3a3-0000-4000-8000-000000000001\"}",
+        "isActive": true
+      }
+    },
+    {
+      "id": "a4a4a4a4-0000-4000-8000-00000000000a",
+      "contentType": "contentzoneitems",
+      "zone": {
+        "page": "@seed:a2a2a2a2-0000-4000-8000-000000000006",
+        "slot": "Main"
+      },
+      "fields": {
+        "componentName": "RichText",
+        "componentPropertiesJson": "{\"Content\":\"<p>Not for search engines.</p>\"}",
+        "isActive": true
+      }
+    },
+    {
+      "id": "a4a4a4a4-0000-4000-8000-000000000014",
+      "contentType": "contentzoneitems",
+      "zone": {
+        "layout": "@seed:c5ed0000-0000-4000-8000-000000000101",
+        "slot": "Footer"
+      },
+      "fields": {
+        "componentName": "RichText",
+        "componentPropertiesJson": "{\"Content\":\"<p>Field Notes, printed on recycled paper.</p>\"}",
+        "isActive": true
+      }
+    },
+    {
+      "id": "a4a4a4a4-0000-4000-8000-000000000015",
+      "contentType": "contentzoneitems",
+      "zone": {
+        "layout": "@seed:a1a1a1a1-0000-4000-8000-000000000001",
+        "slot": "Banner"
+      },
+      "fields": {
+        "componentName": "RichText",
+        "componentPropertiesJson": "{\"Content\":\"<p>From the winter issue</p>\"}",
+        "isActive": true
+      }
+    }
+  ]
+}

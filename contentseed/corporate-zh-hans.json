@@ -1,0 +1,85 @@
+{
+  "site": {
+    "id": "517e0000-0000-4000-8000-000000000003",
+    "name": "Meridian Group",
+    "tenant": "7e4a0000-0000-4000-8000-000000000002",
+    "hostnames": [
+      {
+        "name": "corporate.localhost",
+        "kind": "Both"
+      }
+    ],
+    "cultures": [
+      {
+        "culture": "en-us",
+        "default": true
+      },
+      {
+        "culture": "zh-hans"
+      },
+      {
+        "culture": "fr"
+      }
+    ],
+    "publicTheme": "Corporate",
+    "adminTheme": "Corporate",
+    "defaultPageLayout": "@seed:c5ed0000-0000-4000-8000-000000000101"
+  },
+  "items": [
+    {
+      "id": "c5c5c5c5-0000-4000-8000-000000000001",
+      "contentType": "pages",
+      "culture": "zh-hans",
+      "variantOf": "@seed:c5ed0000-0000-4000-8000-000000000002",
+      "publish": true,
+      "related": {
+        "RouteIds": {
+          "navigationName": "首页"
+        }
+      },
+      "fields": {
+        "title": "首页"
+      }
+    },
+    {
+      "id": "c5c5c5c5-0000-4000-8000-000000000002",
+      "contentType": "contentzoneitems",
+      "culture": "zh-hans",
+      "variantOf": "@seed:c4c4c4c4-0000-4000-8000-000000000001",
+      "zone": {
+        "page": "@seed:c5ed0000-0000-4000-8000-000000000002",
+        "slot": "Main"
+      },
+      "fields": {
+        "componentName": "RichText",
+        "componentPropertiesJson": "{\"Content\":\"<h1>子午线集团</h1><p>我们建设并运营港口和铁路。</p>\"}",
+        "isActive": true
+      }
+    },
+    {
+      "id": "c5c5c5c5-0000-4000-8000-000000000003",
+      "contentType": "pages",
+      "culture": "zh-hans",
+      "variantOf": "@seed:c2c2c2c2-0000-4000-8000-000000000001",
+      "publish": true,
+      "fields": {
+        "title": "公司简介"
+      }
+    },
+    {
+      "id": "c5c5c5c5-0000-4000-8000-000000000004",
+      "contentType": "contentzoneitems",
+      "culture": "zh-hans",
+      "variantOf": "@seed:c4c4c4c4-0000-4000-8000-000000000003",
+      "zone": {
+        "page": "@seed:c2c2c2c2-0000-4000-8000-000000000001",
+        "slot": "Main"
+      },
+      "fields": {
+        "componentName": "RichText",
+        "componentPropertiesJson": "{\"Content\":\"<h1>公司简介</h1><p>四千名员工，遍布九个国家。</p>\"}",
+        "isActive": true
+      }
+    }
+  ]
+}

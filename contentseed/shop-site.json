@@ -1,0 +1,56 @@
+{
+  "site": {
+    "id": "517e0000-0000-4000-8000-000000000002",
+    "name": "Harbor Goods",
+    "hostnames": [
+      {
+        "name": "shop.localhost",
+        "kind": "Public"
+      },
+      {
+        "name": "admin.shop.localhost",
+        "kind": "Admin"
+      }
+    ],
+    "cultures": [
+      {
+        "culture": "en-us",
+        "default": true
+      },
+      {
+        "culture": "es"
+      },
+      {
+        "culture": "zh-hans",
+        "public": false
+      }
+    ],
+    "publicTheme": "Shop",
+    "defaultPageLayout": "@seed:c5ed0000-0000-4000-8000-000000000101",
+    "settings": {
+      "PublicUrl:BaseUrl": "http://shop.localhost:45847"
+    }
+  },
+  "items": [
+    {
+      "id": "b6b6b6b6-0000-4000-8000-000000000001",
+      "contentType": "segments",
+      "publish": true,
+      "fields": {
+        "title": "Returning visitor",
+        "slug": "returning",
+        "description": "A visitor who has ordered before."
+      }
+    },
+    {
+      "id": "b6b6b6b6-0000-4000-8000-000000000002",
+      "contentType": "segments",
+      "publish": true,
+      "fields": {
+        "title": "New visitor",
+        "slug": "new",
+        "description": "A visitor on a first visit."
+      }
+    }
+  ]
+}

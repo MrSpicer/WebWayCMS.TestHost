@@ -1,0 +1,65 @@
+{
+  "site": {
+    "id": "517e0000-0000-4000-8000-000000000001",
+    "name": "Field Notes",
+    "default": true,
+    "hostnames": [
+      "localhost",
+      "127.0.0.1"
+    ],
+    "cultures": [
+      {
+        "culture": "en-us",
+        "default": true
+      },
+      {
+        "culture": "fr"
+      },
+      {
+        "culture": "fr-ca"
+      }
+    ],
+    "publicTheme": "Magazine",
+    "defaultPageLayout": "@seed:c5ed0000-0000-4000-8000-000000000101"
+  },
+  "items": [
+    {
+      "id": "a5a5a5a5-0000-4000-8000-000000000016",
+      "contentType": "pages",
+      "culture": "fr-ca",
+      "variantOf": "@seed:c5ed0000-0000-4000-8000-000000000002",
+      "publish": true,
+      "fields": {
+        "title": "Accueil"
+      }
+    },
+    {
+      "id": "a5a5a5a5-0000-4000-8000-000000000014",
+      "contentType": "articles",
+      "culture": "fr-ca",
+      "variantOf": "@seed:a3a3a3a3-0000-4000-8000-000000000016",
+      "publish": true,
+      "fields": {
+        "title": "Une chaloupe pour une personne",
+        "slug": "une-chaloupe",
+        "summary": "Construire une chaloupe dans un cabanon.",
+        "body": "<p>Les plans tiennent sur une feuille.</p>"
+      }
+    },
+    {
+      "id": "a5a5a5a5-0000-4000-8000-000000000015",
+      "contentType": "contentzoneitems",
+      "culture": "fr-ca",
+      "variantOf": "@seed:a4a4a4a4-0000-4000-8000-000000000001",
+      "zone": {
+        "page": "@seed:c5ed0000-0000-4000-8000-000000000002",
+        "slot": "Main"
+      },
+      "fields": {
+        "componentName": "RichText",
+        "componentPropertiesJson": "{\"Content\":\"<h1>Field Notes</h1><p>Des récits tranquilles, beau temps mauvais temps.</p>\"}",
+        "isActive": true
+      }
+    }
+  ]
+}

@@ -1,13 +1,10 @@
 import { expect, request as playwrightRequest, test, type APIRequestContext } from '@playwright/test';
 
 import { McpClient } from '../support/mcp';
+import { BUSINESS_TENANT, ISOLATED, on, RENDERING, WEB } from '../support/sites';
 
 // Tenants and sites made while the hosts run, over MCP. Each run makes its own tenant and database, and turns the tenant
 // off at the end (there is no tool that deletes one).
-const BASE_URL = process.env.BASE_URL ?? 'http://localhost:45847';
-const RENDERING_URL = process.env.RENDERING_URL ?? 'http://localhost:45854';
-const ISOLATED_URL = process.env.ISOLATED_URL ?? 'http://localhost:45857';
-const SECOND_TENANT_ID = '7e4a0000-0000-4000-8000-000000000002';
 // The rendering host reads the catalog's stamp every 5 seconds.
 const POLL = { timeout: 30_000, intervals: [1_000] };
 // An isolated host doesn't poll a disabled tenant: it sees it active again within a minute.
@@ -18,7 +15,6 @@ test.describe.configure({ mode: 'default' });
 
 const connection = (database: string, password = 'integration-host') =>
   `Host=db;Port=5432;Database=${database};Username=integration-host;Password=${password}`;
-const on = (host: string, baseURL = BASE_URL) => playwrightRequest.newContext({ baseURL, extraHTTPHeaders: { Host: host } });
 
 test('a tenant whose database fails takes only itself out, and comes back with another connection', async () => {
   test.setTimeout(180_000);
@@ -32,7 +28,7 @@ test('a tenant whose database fails takes only itself out, and comes back with a
   };
   const main = await open('localhost');
   const tenantHere = await open(hostname);
-  const tenantRendered = await open(hostname, RENDERING_URL);
+  const tenantRendered = await open(hostname, RENDERING);
   const mcp = await new McpClient(main).open();
 
   // The wrong password: the tenant is kept, but nothing of it can be served.
@@ -44,11 +40,11 @@ test('a tenant whose database fails takes only itself out, and comes back with a
     siteId = (await mcp.call('create_site', { name: run, hostnames: [hostname], hostnameKinds: ['Both'], tenantId: tenant.id })).id;
     expect((await tenantHere.get('/')).status()).toBe(503);
     await expect.poll(async () => (await tenantRendered.get('/')).status(), POLL).toBe(503);
-    for (const url of [BASE_URL, RENDERING_URL]) {
+    for (const url of [WEB, RENDERING]) {
       const other = await open('localhost', url);
       expect((await other.get('/')).status(), url).toBe(200);
       expect((await other.get('/healthz/ready')).status(), url).toBe(200);
-      expect(await (await (await open('tenant.localhost', url)).get('/')).text(), url).toContain('Welcome to the second tenant.');
+      expect(await (await (await open('corporate.localhost', url)).get('/')).text(), url).toContain('We build and run ports and railways.');
     }
 
     // The right one: its database is created, migrated and seeded, with the site made meanwhile.
@@ -79,20 +75,20 @@ test('a tenant whose database fails takes only itself out, and comes back with a
 // The isolated host has only that tenant's own database to learn it from.
 test('a disabled tenant is not served by an isolated host either, until it is on again', async () => {
   test.setTimeout(240_000);
-  const main = await playwrightRequest.newContext({ baseURL: BASE_URL });
-  const isolated = await playwrightRequest.newContext({ baseURL: ISOLATED_URL, extraHTTPHeaders: { Host: 'tenant.localhost' } });
+  const main = await playwrightRequest.newContext({ baseURL: WEB });
+  const isolated = await playwrightRequest.newContext({ baseURL: ISOLATED, extraHTTPHeaders: { Host: 'corporate.localhost' } });
   const mcp = await new McpClient(main).open();
   const status = async (path = '/') => (await isolated.get(path)).status();
   try {
     expect(await status()).toBe(200);
-    await mcp.call('set_tenant_state', { id: SECOND_TENANT_ID, state: 'Disabled' });
+    await mcp.call('set_tenant_state', { id: BUSINESS_TENANT, state: 'Disabled' });
     await expect.poll(() => status(), MINUTE_POLL).toBe(503);
-    expect(await status('/faq-test')).toBe(503);
+    expect(await status('/company')).toBe(503);
     expect(await status('/healthz/ready')).toBe(200);
   } finally {
-    await mcp.raw('set_tenant_state', { id: SECOND_TENANT_ID, state: 'Active' });
+    await mcp.raw('set_tenant_state', { id: BUSINESS_TENANT, state: 'Active' });
   }
   await expect.poll(() => status(), MINUTE_POLL).toBe(200);
-  expect(await (await isolated.get('/')).text()).toContain('Welcome to the second tenant.');
+  expect(await (await isolated.get('/')).text()).toContain('We build and run ports and railways.');
   await Promise.all([main.dispose(), isolated.dispose()]);
 });

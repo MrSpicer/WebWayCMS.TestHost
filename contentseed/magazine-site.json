@@ -1,0 +1,36 @@
+{
+  "site": {
+    "id": "517e0000-0000-4000-8000-000000000001",
+    "name": "Field Notes",
+    "default": true,
+    "hostnames": [
+      "localhost",
+      "127.0.0.1"
+    ],
+    "cultures": [
+      {
+        "culture": "en-us",
+        "default": true
+      },
+      {
+        "culture": "fr"
+      },
+      {
+        "culture": "fr-ca"
+      }
+    ],
+    "publicTheme": "Magazine",
+    "defaultPageLayout": "@seed:c5ed0000-0000-4000-8000-000000000101"
+  },
+  "items": [
+    {
+      "id": "a1a1a1a1-0000-4000-8000-000000000001",
+      "contentType": "pagelayouts",
+      "publish": true,
+      "fields": {
+        "title": "Feature",
+        "viewName": "_LayoutFeature"
+      }
+    }
+  ]
+}

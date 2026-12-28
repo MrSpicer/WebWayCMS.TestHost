@@ -217,10 +217,10 @@ public sealed class ExtensibilityDiagnostics
         try
         {
             var registry = sp.GetRequiredService<ICMSRouteRegistry>();
-            var hasCodeTest = registry.GetActiveRoutes().Any(r => r.Pattern == "/code-test");
+            var hasCodeTest = registry.GetActiveRoutes().Any(r => r.Pattern == "/lab/routes");
             return hasCodeTest
-                ? new CheckResult("route_seeded", true, "/code-test route present")
-                : new CheckResult("route_seeded", false, "/code-test route missing");
+                ? new CheckResult("route_seeded", true, "/lab/routes route present")
+                : new CheckResult("route_seeded", false, "/lab/routes route missing");
         }
         catch (Exception ex)
         {

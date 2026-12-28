@@ -6,6 +6,7 @@ import { open } from '../support/helpers';
 import { linkFrom, waitForMails } from '../support/mail';
 import { McpClient } from '../support/mcp';
 import { GUID } from '../support/seed';
+import { WEB } from '../support/sites';
 
 // The recycle bin: a delete moves content there, a restore brings it back as unpublished drafts, a purge deletes it for
 // good. Everything this spec makes is titled "E2E Bin …" (slugs e2e-bin-…) and swept, live or binned, before and after,
@@ -15,7 +16,6 @@ test.use({ storageState: ADMIN_STATE });
 test.describe.configure({ mode: 'serial' });
 
 const PREFIX = 'E2E Bin ';
-const BASE_URL = process.env.BASE_URL ?? 'http://localhost:45847';
 const BIN = '/wadmin/recycle-bin';
 
 let api: APIRequestContext;
@@ -136,7 +136,7 @@ async function signedInAs(browser: Browser, roles: string[]): Promise<Page> {
 }
 
 test.beforeAll(async () => {
-  api = await playwrightRequest.newContext({ baseURL: BASE_URL });
+  api = await playwrightRequest.newContext({ baseURL: WEB });
   mcp = await new McpClient(api).open();
   await sweep();
 });
@@ -197,7 +197,7 @@ test('a page with child pages and widgets goes to the bin whole, and comes back 
 
 test("a widget's own route goes with its page, and comes back once it is published again", async ({ page }) => {
   const lists = (await mcp.call('list_content', { contentType: 'articlelists', take: 200 })).items as { id: string; title: string }[];
-  const listId = lists.find((l) => l.title === 'Test Articles')!.id;
+  const listId = lists.find((l) => l.title === 'News')!.id;
   const id = await createPage(`${PREFIX}Articles`, 'e2e-bin-articles');
   await addComponent(page, id, 'Article', { ArticleListId: listId, MaxItems: 10, SortOrder: 'newest' }, { DisplayMode: 'List' });
   await mcp.call('publish_content', { contentType: 'pages', nodeId: id });
@@ -252,20 +252,20 @@ test('a page whose parent is gone asks where to go', async ({ page }) => {
 
 test('a deleted translation is an entry of its own and comes back into its page', async () => {
   const id = await createPage(`${PREFIX}Translated`, 'e2e-bin-translated');
-  await mcp.call('create_variant', { contentType: 'pages', nodeId: id, culture: 'fr-ca' });
-  await mcp.call('update_content', { contentType: 'pages', id, culture: 'fr-ca', fields: { title: `${PREFIX}Traduit` } });
-  await mcp.call('delete_variant', { contentType: 'pages', nodeId: id, culture: 'fr-ca' });
+  await mcp.call('create_variant', { contentType: 'pages', nodeId: id, culture: 'fr' });
+  await mcp.call('update_content', { contentType: 'pages', id, culture: 'fr', fields: { title: `${PREFIX}Traduit` } });
+  await mcp.call('delete_variant', { contentType: 'pages', nodeId: id, culture: 'fr' });
 
   const variants = async () => (await mcp.call('get_content_state', { contentType: 'pages', nodeId: id })).variants as { culture: string }[];
-  expect((await variants()).map((v) => v.culture)).not.toContain('fr-ca');
-  const entry = await entryOf(`${PREFIX}Traduit`, 'fr-ca');
+  expect((await variants()).map((v) => v.culture)).not.toContain('fr');
+  const entry = await entryOf(`${PREFIX}Traduit`, 'fr');
   expect(entry.nodeId).toBe(id);
   expect((await livePages()).map((p) => p.title)).toContain(`${PREFIX}Translated`);
 
   const restored = await mcp.call('restore_deleted_content', { entryId: entry.entryId });
   expect(restored.nodeId).toBe(id);
-  expect((await variants()).map((v) => v.culture)).toContain('fr-ca');
-  const fr = await mcp.call('get_content', { contentType: 'pages', id, culture: 'fr-ca' });
+  expect((await variants()).map((v) => v.culture)).toContain('fr');
+  const fr = await mcp.call('get_content', { contentType: 'pages', id, culture: 'fr' });
   expect(JSON.stringify(fr)).toContain(`${PREFIX}Traduit`);
 });
 
@@ -304,7 +304,7 @@ test('an Editor may restore but not purge what someone else created, and cannot 
 });
 
 test('each site has its own bin', async () => {
-  const second = await playwrightRequest.newContext({ baseURL: BASE_URL, extraHTTPHeaders: { Host: 'admin.second.localhost' } });
+  const second = await playwrightRequest.newContext({ baseURL: WEB, extraHTTPHeaders: { Host: 'admin.shop.localhost' } });
   try {
     const onSecond = await new McpClient(second).open();
     const id = await createPage(`${PREFIX}Main Site`, 'e2e-bin-main-site');

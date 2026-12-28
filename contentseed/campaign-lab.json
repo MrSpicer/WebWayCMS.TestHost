@@ -1,0 +1,64 @@
+{
+  "site": {
+    "id": "517e0000-0000-4000-8000-000000000004",
+    "name": "Launch Week",
+    "tenant": "7e4a0000-0000-4000-8000-000000000002",
+    "hostnames": [
+      {
+        "name": "campaign.localhost",
+        "kind": "Public"
+      },
+      {
+        "name": "admin.campaign.localhost",
+        "kind": "Admin"
+      }
+    ],
+    "cultures": [
+      {
+        "culture": "en-us",
+        "default": true
+      }
+    ],
+    "defaultPageLayout": "@seed:c5ed0000-0000-4000-8000-000000000101"
+  },
+  "items": [
+    {
+      "id": "d2d2d2d2-0000-4000-8000-000000000002",
+      "contentType": "pages",
+      "publish": true,
+      "fields": {
+        "title": "Lab",
+        "slug": "lab",
+        "controllerName": "PageTestHub",
+        "viewName": null,
+        "configurationJson": "{\"intro\":\"<p>Seeded intro for the page controller tests.</p>\",\"showDiagnostics\":true}"
+      }
+    },
+    {
+      "id": "d2d2d2d2-0000-4000-8000-000000000005",
+      "contentType": "pages",
+      "publish": true,
+      "fields": {
+        "title": "Fields",
+        "slug": "fields",
+        "controllerName": "ConfiguredPage",
+        "viewName": null,
+        "parentNodeId": "@seed:d2d2d2d2-0000-4000-8000-000000000002",
+        "configurationJson": "{\"heading\":\"Configured Page\",\"intro\":\"Every EditorType, echoed as data-cfg attributes.\",\"body\":\"<p>Rich text body for the configured page.</p>\",\"maxItems\":7,\"showDetails\":true,\"sortOrder\":\"title-asc\",\"anchorSlug\":\"configured-anchor\",\"accentColor\":\"#336699\",\"moreUrl\":\"https://example.com/more\",\"contactEmail\":\"hello@example.com\",\"effectiveDate\":\"2026-01-15\",\"reviewedAt\":\"2026-01-15T09:30:00\",\"featuredFaqId\":\"@seed:d7d7d7d7-0000-4000-8000-000000000001\",\"viewName\":\"Default\",\"detailPageController\":\"GenericPage\",\"testMarker\":\"seeded-marker\",\"headingIcon\":\"fa-solid fa-star\"}"
+      }
+    },
+    {
+      "id": "d2d2d2d2-0000-4000-8000-000000000006",
+      "contentType": "pages",
+      "publish": true,
+      "fields": {
+        "title": "Nested",
+        "slug": "nested",
+        "controllerName": "ZoneShowcasePage",
+        "viewName": "Bare",
+        "parentNodeId": "@seed:d2d2d2d2-0000-4000-8000-000000000002",
+        "configurationJson": "{\"heading\":\"Nested Page\",\"showDiagnostics\":true}"
+      }
+    }
+  ]
+}

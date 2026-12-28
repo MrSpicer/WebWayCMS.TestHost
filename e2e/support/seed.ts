@@ -1,6 +1,8 @@
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
+
+import type { SiteKey } from './sites';
 
 /**
  * The seeded fixtures, read straight from the files the TestHost boots with, so content strings are
@@ -13,17 +15,10 @@ const hostRoot = path.join(__dirname, '..', '..');
 interface SeedItem {
   id: string;
   contentType: string;
+  culture?: string;
   publish?: boolean;
   fields: Record<string, unknown>;
 }
-
-function load(relativePath: string): SeedItem[] {
-  return JSON.parse(readFileSync(path.join(hostRoot, relativePath), 'utf8')).items as SeedItem[];
-}
-
-const faqItems = load('Fixtures/faqs.contentseed.json');
-const contentItems = load('contentseed/content.json');
-const pageItems = load('contentseed/pages.json');
 
 export interface SeedFaq {
   slug: string;
@@ -42,54 +37,61 @@ export interface SeedFaqTopic {
   title: string;
 }
 
-export const faqTopics: SeedFaqTopic[] = faqItems
-  .filter((i) => i.contentType === 'faqtopics')
-  .map((i) => ({ id: i.id, slug: String(i.fields.slug), title: String(i.fields.title) }));
-
-function topicSlug(ref: unknown): string {
-  const id = typeof ref === 'string' ? ref.replace(/^@seed:/, '') : '';
-  return faqTopics.find((t) => t.id === id)?.slug ?? '';
-}
-
-export const faqs: SeedFaq[] = faqItems.filter((i) => i.contentType === 'faqs').map((i) => ({
-  slug: String(i.fields.slug),
-  title: String(i.fields.title),
-  question: String(i.fields.question),
-  answer: String(i.fields.answer),
-  rating: Number(i.fields.helpfulnessRating),
-  published: i.publish !== false,
-  topic: topicSlug(i.fields.faqTopicId),
-}));
-
-export function faq(slug: string): SeedFaq {
-  const found = faqs.find((f) => f.slug === slug);
-  if (!found) throw new Error(`No seeded FAQ with slug '${slug}'`);
-  return found;
-}
-
-/** Fields of a seeded content item (content block, image, article list, article) by slug. */
-export function content(slug: string): Record<string, string> {
-  const found = contentItems.find((i) => i.fields.slug === slug);
-  if (!found) throw new Error(`No seeded content with slug '${slug}'`);
-  return found.fields as Record<string, string>;
-}
-
 export interface SeedPage {
   slug: string;
   title: string;
   config: Record<string, unknown>;
 }
 
-export const pages: SeedPage[] = pageItems.map((i) => ({
-  slug: String(i.fields.slug),
-  title: String(i.fields.title),
-  config: JSON.parse(String(i.fields.configurationJson ?? '{}')),
-}));
+/** One site's seeded content in its default language: contentseed/{site}-*.json, and the embedded FAQs for the shop. */
+export class SiteSeed {
+  readonly items: SeedItem[];
+  readonly faqTopics: SeedFaqTopic[];
+  readonly faqs: SeedFaq[];
+  readonly pages: SeedPage[];
 
-export function page(slug: string): SeedPage {
-  const found = pages.find((p) => p.slug === slug);
-  if (!found) throw new Error(`No seeded page with slug '${slug}'`);
-  return found;
+  constructor(site: SiteKey) {
+    const folder = path.join(hostRoot, 'contentseed');
+    const files = readdirSync(folder).filter((f) => f.startsWith(`${site}-`) && f.endsWith('.json')).map((f) => path.join(folder, f));
+    if (site === 'shop') files.push(path.join(hostRoot, 'Fixtures', 'faqs.contentseed.json'));
+    this.items = files.flatMap((f) => JSON.parse(readFileSync(f, 'utf8')).items as SeedItem[]).filter((i) => !i.culture);
+
+    const of = (type: string) => this.items.filter((i) => i.contentType === type);
+    this.faqTopics = of('faqtopics').map((i) => ({ id: i.id, slug: String(i.fields.slug), title: String(i.fields.title) }));
+    this.faqs = of('faqs').map((i) => ({
+      slug: String(i.fields.slug),
+      title: String(i.fields.title),
+      question: String(i.fields.question),
+      answer: String(i.fields.answer),
+      rating: Number(i.fields.helpfulnessRating),
+      published: i.publish !== false,
+      topic: this.faqTopics.find((t) => `@seed:${t.id}` === i.fields.faqTopicId)?.slug ?? '',
+    }));
+    this.pages = of('pages').map((i) => ({
+      slug: String(i.fields.slug),
+      title: String(i.fields.title),
+      config: JSON.parse(String(i.fields.configurationJson ?? '{}')),
+    }));
+  }
+
+  faq(slug: string): SeedFaq {
+    return found(this.faqs.find((f) => f.slug === slug), slug);
+  }
+
+  page(slug: string): SeedPage {
+    return found(this.pages.find((p) => p.slug === slug), slug);
+  }
+
+  /** Fields of a seeded content item (content block, image, article list, article) by slug. */
+  content(slug: string, type?: string): Record<string, string> {
+    const item = this.items.find((i) => i.fields.slug === slug && i.contentType !== 'pages' && (!type || i.contentType === type));
+    return found(item, slug).fields as Record<string, string>;
+  }
+}
+
+function found<T>(item: T | undefined, slug: string): T {
+  if (!item) throw new Error(`No seeded item with slug '${slug}'`);
+  return item;
 }
 
 /** Visible text of a seeded rich-text value (tags stripped). */

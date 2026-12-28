@@ -29,31 +29,21 @@
     }
     else
     {
-        <div class="accordion" id="@accordionId">
+        @* <details> needs no script, so it opens in every theme; a shared name closes the others. *@
+        <div class="faq-accordion">
             @for (var i = 0; i < Model.Faqs.Count; i++)
             {
                 var faq = Model.Faqs[i];
-                var headingId = $"{accordionId}-h{i}";
-                var collapseId = $"{accordionId}-c{i}";
-                <div class="accordion-item" data-faq-rating="@faq.HelpfulnessRating">
-                    <h3 class="accordion-header" id="@headingId">
-                        <button class="accordion-button @(i == 0 ? string.Empty : "collapsed")" type="button"
-                                data-bs-toggle="collapse" data-bs-target="#@collapseId" aria-expanded="@(i == 0 ? "true" : "false")"
-                                aria-controls="@collapseId">
-                            @faq.Question
-                        </button>
-                    </h3>
-                    <div id="@collapseId" class="accordion-collapse collapse @(i == 0 ? "show" : string.Empty)"
-                         aria-labelledby="@headingId" data-bs-parent="#@accordionId">
-                        <div class="accordion-body">
-                            @if (c.ShowAnswers)
-                            {
-                                @* Answers are rich text sanitized on save (RichTextSanitizer via SaveUpsertAsync), so they render raw. *@
-                                @Html.Raw(faq.Answer)
-                            }
-                        </div>
+                <details class="faq-accordion-item" name="@accordionId" open="@(i == 0)" data-faq-rating="@faq.HelpfulnessRating">
+                    <summary>@faq.Question</summary>
+                    <div class="faq-accordion-body">
+                        @if (c.ShowAnswers)
+                        {
+                            @* Answers are rich text sanitized on save (RichTextSanitizer via SaveUpsertAsync), so they render raw. *@
+                            @Html.Raw(faq.Answer)
+                        }
                     </div>
-                </div>
+                </details>
             }
         </div>
     }

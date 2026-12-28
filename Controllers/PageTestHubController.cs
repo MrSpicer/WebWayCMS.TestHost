@@ -9,7 +9,7 @@ namespace WebWayCMS.TestHost.Controllers;
 
 /// <summary>
 /// The hub page type — an index of the whole page-type test suite. It is a page *type*, not a
-/// wired-up route: there is no navbar link, and the <c>page-test</c> page itself is created by the
+/// wired-up route: there is no navbar link, and the <c>lab</c> page itself is created by the
 /// JSON content seeder (see <c>contentseed/pages.json</c>).
 /// </summary>
 [PageController(

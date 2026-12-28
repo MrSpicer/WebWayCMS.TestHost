@@ -4,7 +4,7 @@
 # committed; StartIntegrationHost.sh reads it from the user-secret CKEditor:LicenseKey when
 # unset); empty leaves rich-text fields as plain textareas.
 
-# The Data Protection keys lie in the main database beside the second tenant's connection string, which they protect.
+# The Data Protection keys lie in the main database beside the Business tenant's connection string, which they protect.
 # Every host on that database encrypts and reads them with this certificate (certs/key-ring.pfx, throwaway like the rest).
 x-key-ring: &key-ring
   DataProtection__Certificates__0__Path: /etc/webwaycms/key-ring.pfx
@@ -25,8 +25,8 @@ services:
       # Account-email and MCP links are built on this, never on the request's Host header (required in Production).
       PublicUrl__BaseUrl: http://localhost:45847
       ConnectionStrings__DefaultConnection: Host=db;Port=5432;Database=integration-host;Username=integration-host;Password=integration-host
-      # The second tenant's own database (contentseed/second-tenant.json), opened with a role that can open no other.
-      ConnectionStrings__SecondTenant: Host=db;Port=5432;Database=second-tenant;Username=second-tenant;Password=second-tenant
+      # The Business tenant's own database (contentseed/corporate-site.json), opened with a role that can open no other.
+      ConnectionStrings__Business: Host=db;Port=5432;Database=business;Username=business;Password=business
       AdminUser__Email: admin@example.com
       AdminUser__Password: XKX%aeOtKcte7jBcHn
       CKEditor__LicenseKey: ${CKEDITOR_LICENSE_KEY}
@@ -43,6 +43,8 @@ services:
       Mcp__SeedTokens__0__UserEmail: admin@example.com
       Mcp__SeedTokens__0__Name: Integration host
       Mcp__SeedTokens__0__Token: "9d7437edbe9cd29b4b71f53a51b66378bc3b1808355a7e47"
+      # Scheduled dates come due within seconds, so the suite can wait for them (the CMS default is longer).
+      Scheduling__PollInterval: "00:00:05"
       # Account emails (confirm, resend, password reset) go to the smtp4dev mail catcher, where the
       # Playwright account specs read them through its REST API.
       Smtp__Host: smtp4dev
@@ -83,13 +85,15 @@ services:
       <<: *key-ring
       ASPNETCORE_ENVIRONMENT: Production
       WEBWAYCMS_DEPLOYMENT_MODE: rendering
+      # A host name no site has is a 404 here; the admin host answers it with the default site.
+      Sites__UnknownHost: NotFound
       PublicUrl__BaseUrl: http://localhost:45854
       # The delivery API (/content-api): the published content for anyone, and for pages of these origins in a browser.
       ContentDelivery__Enabled: "true"
       ContentDelivery__AllowedOrigins__0: https://one.example
       ContentDelivery__AllowedOrigins__1: https://two.example
       ConnectionStrings__DefaultConnection: Host=db;Port=5432;Database=integration-host;Username=integration-host;Password=integration-host
-      ConnectionStrings__SecondTenant: Host=db;Port=5432;Database=second-tenant;Username=second-tenant;Password=second-tenant
+      ConnectionStrings__Business: Host=db;Port=5432;Database=business;Username=business;Password=business
       # The rendering host serves the public Identity pages too, so account emails go to the
       # same mail catcher.
       Smtp__Host: smtp4dev
@@ -131,8 +135,10 @@ services:
       PublicUrl__BaseUrl: http://localhost:45856
       ConnectionStrings__DefaultConnection: Host=db;Port=5432;Database=integration-host;Username=integration-host;Password=integration-host
       Tenancy__Provision: "false"
-      # Shows Themes:Ignore: the second site has a public theme on the other hosts and none here.
+      # Shows Themes:Ignore: Magazine and Shop have a public theme on the other hosts and none here.
       Themes__Ignore: Public
+      # Shows Tenancy:Served: only the default tenant (Magazine and Shop), so the Business sites are not found here.
+      Tenancy__Served__0: 10000000-0000-4000-8000-000000000001
     depends_on:
       web:
         condition: service_healthy
@@ -144,8 +150,8 @@ services:
       start_period: 60s
     restart: unless-stopped
 
-  # The second tenant on a host of its own (Tenancy__Mode=Isolated): it is given that tenant's database and nothing else, not
-  # the main database, its connection string or its certificate, and it serves only that tenant's site.
+  # The Business tenant on a host of its own (Tenancy__Mode=Isolated): it is given that tenant's database and nothing else, not
+  # the main database, its connection string or its certificate, and it serves only that tenant's sites.
   isolated:
     build:
       context: ../
@@ -155,17 +161,17 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       WEBWAYCMS_DEPLOYMENT_MODE: rendering
-      PublicUrl__BaseUrl: http://tenant.localhost:45857
+      PublicUrl__BaseUrl: http://corporate.localhost:45857
       # The delivery API (/content-api): the published content for anyone, and for pages of these origins in a browser.
       ContentDelivery__Enabled: "true"
       ContentDelivery__AllowedOrigins__0: https://one.example
       ContentDelivery__AllowedOrigins__1: https://two.example
       # Empty: the image's appsettings.json names the main database for a host run outside Docker.
       ConnectionStrings__DefaultConnection: ""
-      ConnectionStrings__SecondTenant: ""
+      ConnectionStrings__Business: ""
       Tenancy__Mode: Isolated
       Tenancy__Tenants__0__TenantId: 7e4a0000-0000-4000-8000-000000000002
-      Tenancy__Tenants__0__ConnectionString: Host=db;Port=5432;Database=second-tenant;Username=second-tenant;Password=second-tenant
+      Tenancy__Tenants__0__ConnectionString: Host=db;Port=5432;Database=business;Username=business;Password=business
     depends_on:
       web:
         condition: service_healthy
@@ -216,8 +222,8 @@ services:
     volumes:
       - integration-host_pgdata:/var/lib/postgresql
     configs:
-      - source: second-tenant-database
-        target: /docker-entrypoint-initdb.d/second-tenant.sql
+      - source: business-database
+        target: /docker-entrypoint-initdb.d/business.sql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U integration-host"]
       interval: 10s
@@ -239,8 +245,8 @@ volumes:
 
 configs:
   # Runs once, on a fresh volume. The main database is closed to the role.
-  second-tenant-database:
+  business-database:
     content: |
-      CREATE ROLE "second-tenant" LOGIN PASSWORD 'second-tenant';
-      CREATE DATABASE "second-tenant" OWNER "second-tenant";
+      CREATE ROLE "business" LOGIN PASSWORD 'business';
+      CREATE DATABASE "business" OWNER "business";
       REVOKE CONNECT ON DATABASE "integration-host", "postgres", "template1" FROM PUBLIC;

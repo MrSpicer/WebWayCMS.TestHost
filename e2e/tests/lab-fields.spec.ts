@@ -1,17 +1,22 @@
 import { expect, test } from '@playwright/test';
 
 import { expectData, open } from '../support/helpers';
-import { GUID, page as seedPage, textOf } from '../support/seed';
+import { McpClient } from '../support/mcp';
+import { GUID, SiteSeed, textOf } from '../support/seed';
+import { on, publicOrigin, sites } from '../support/sites';
 
-// /configured is a ConfiguredPage: one config value per EditorType, echoed as data-cfg-* attributes,
+const seed = new SiteSeed('campaign');
+test.use({ baseURL: publicOrigin(sites.campaign) });
+
+// /lab/fields is a ConfiguredPage: one config value per EditorType, echoed as data-cfg-* attributes,
 // proving the seeded ConfigurationJson -> CMS:PageConfig round-trip. FeaturedFaqId is an @seed:
-// reference to the general-reset-password FAQ, resolved to that FAQ's generated node id.
+// reference to the 'dates' FAQ, resolved to that FAQ's generated node id.
 
-const cfg = seedPage('configured').config as Record<string, string | number | boolean>;
+const cfg = seed.page('fields').config as Record<string, string | number | boolean>;
 
-test.describe('/configured (ConfiguredPage)', () => {
+test.describe('/lab/fields (ConfiguredPage)', () => {
   test('echoes every seeded configuration value', async ({ page }) => {
-    await open(page, '/configured');
+    await open(page, '/lab/fields');
     const root = page.getByTestId('configured-page');
     await expectData(root, {
       'cfg-heading': String(cfg.heading),
@@ -36,18 +41,18 @@ test.describe('/configured (ConfiguredPage)', () => {
     await expect(root).toHaveAttribute('id', 'configured-anchor');
   });
 
-  test('the @seed: FeaturedFaqId resolves to the same FAQ node as the /faq-test list', async ({ page }) => {
-    // Both configs reference seed 11111111-…-0001 (general-reset-password).
-    await open(page, '/configured');
+  test('the @seed: FeaturedFaqId resolves to the FAQ it names', async ({ page }) => {
+    await open(page, '/lab/fields');
     const configured = await page.getByTestId('configured-page').getAttribute('data-cfg-featuredfaqid');
-    await open(page, '/faq-test');
-    const listFeatured = await page.getByTestId('faq-list').getAttribute('data-cfg-featuredfaqid');
     expect(configured).toMatch(GUID);
-    expect(configured).toBe(listFeatured);
+    const admin = await on(sites.campaign.adminHost);
+    const mcp = await new McpClient(admin).open();
+    expect((await mcp.call('get_content', { contentType: 'faqs', id: configured })).title).toBe(seed.faq('dates').title);
+    await admin.dispose();
   });
 
   test('renders the heading with its icon, the intro and the rich-text body', async ({ page }) => {
-    await open(page, '/configured');
+    await open(page, '/lab/fields');
     const root = page.getByTestId('configured-page');
     await expect(root.locator('h1')).toHaveText(String(cfg.heading));
     await expect(root.locator('h1 i.fa-solid.fa-star')).toHaveCount(1);

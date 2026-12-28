@@ -1,0 +1,158 @@
+{
+  "site": {
+    "id": "517e0000-0000-4000-8000-000000000004",
+    "name": "Launch Week",
+    "tenant": "7e4a0000-0000-4000-8000-000000000002",
+    "hostnames": [
+      {
+        "name": "campaign.localhost",
+        "kind": "Public"
+      },
+      {
+        "name": "admin.campaign.localhost",
+        "kind": "Admin"
+      }
+    ],
+    "cultures": [
+      {
+        "culture": "en-us",
+        "default": true
+      }
+    ],
+    "defaultPageLayout": "@seed:c5ed0000-0000-4000-8000-000000000101"
+  },
+  "items": [
+    {
+      "id": "d9d9d9d9-0000-4000-8000-000000000001",
+      "contentType": "faqtopics",
+      "publish": true,
+      "fields": {
+        "title": "Launch",
+        "slug": "launch",
+        "description": "Dates, places and tickets."
+      }
+    },
+    {
+      "id": "d7d7d7d7-0000-4000-8000-000000000001",
+      "contentType": "faqs",
+      "publish": true,
+      "fields": {
+        "title": "Dates",
+        "slug": "dates",
+        "question": "When is launch week?",
+        "answer": "<p>The first full week of May.</p>",
+        "helpfulnessRating": 5,
+        "faqTopicId": "@seed:d9d9d9d9-0000-4000-8000-000000000001",
+        "topicIds": [
+          "@seed:d9d9d9d9-0000-4000-8000-000000000001"
+        ]
+      }
+    },
+    {
+      "id": "d7d7d7d7-0000-4000-8000-000000000002",
+      "contentType": "faqs",
+      "publish": true,
+      "fields": {
+        "title": "Tickets",
+        "slug": "tickets",
+        "question": "Do I need a ticket?",
+        "answer": "<p>No, every session is streamed.</p>",
+        "helpfulnessRating": 4,
+        "faqTopicId": "@seed:d9d9d9d9-0000-4000-8000-000000000001",
+        "topicIds": [
+          "@seed:d9d9d9d9-0000-4000-8000-000000000001"
+        ]
+      }
+    },
+    {
+      "id": "d7d7d7d7-0000-4000-8000-000000000003",
+      "contentType": "faqs",
+      "publish": true,
+      "fields": {
+        "title": "Recordings",
+        "slug": "recordings",
+        "question": "Are sessions recorded?",
+        "answer": "<p>Yes, all of them.</p>",
+        "helpfulnessRating": 3,
+        "faqTopicId": "@seed:d9d9d9d9-0000-4000-8000-000000000001",
+        "topicIds": [
+          "@seed:d9d9d9d9-0000-4000-8000-000000000001"
+        ]
+      }
+    },
+    {
+      "id": "d7d7d7d7-0000-4000-8000-000000000004",
+      "contentType": "faqs",
+      "publish": true,
+      "fields": {
+        "title": "Time Zone",
+        "slug": "time-zone",
+        "question": "Which time zone are the times in?",
+        "answer": "<p>Yours.</p>",
+        "helpfulnessRating": 2,
+        "faqTopicId": "@seed:d9d9d9d9-0000-4000-8000-000000000001",
+        "topicIds": [
+          "@seed:d9d9d9d9-0000-4000-8000-000000000001"
+        ]
+      }
+    },
+    {
+      "id": "d7d7d7d7-0000-4000-8000-000000000005",
+      "contentType": "faqs",
+      "publish": true,
+      "fields": {
+        "title": "Contact",
+        "slug": "contact",
+        "question": "Who do I write to?",
+        "answer": "<p>Write to <strong>launch@example.com</strong>.</p>",
+        "helpfulnessRating": 1,
+        "faqTopicId": "@seed:d9d9d9d9-0000-4000-8000-000000000001",
+        "topicIds": [
+          "@seed:d9d9d9d9-0000-4000-8000-000000000001"
+        ]
+      }
+    },
+    {
+      "id": "d3d3d3d3-0000-4000-8000-000000000001",
+      "contentType": "contentblocks",
+      "publish": true,
+      "fields": {
+        "title": "Launch Header",
+        "slug": "launch-header",
+        "content": "<p>Monday to Friday, noon.</p>"
+      }
+    },
+    {
+      "id": "d3d3d3d3-0000-4000-8000-000000000002",
+      "contentType": "contentblocks",
+      "publish": true,
+      "fields": {
+        "title": "Launch Main",
+        "slug": "launch-main",
+        "content": "<p>One release every day.</p>"
+      }
+    },
+    {
+      "id": "d3d3d3d3-0000-4000-8000-000000000004",
+      "contentType": "contentblocks",
+      "publish": true,
+      "fields": {
+        "title": "Sign Up Hero",
+        "slug": "sign-up-hero",
+        "content": "<p>Leave your address and hear first.</p>"
+      }
+    },
+    {
+      "id": "d3d3d3d3-0000-4000-8000-00000000000a",
+      "contentType": "images",
+      "publish": true,
+      "fields": {
+        "title": "Stage",
+        "slug": "stage",
+        "blobHash": "@media:media/test-pattern.png",
+        "altText": "The stage",
+        "caption": "The stage, ready."
+      }
+    }
+  ]
+}

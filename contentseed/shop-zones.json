@@ -1,0 +1,230 @@
+{
+  "site": {
+    "id": "517e0000-0000-4000-8000-000000000002",
+    "name": "Harbor Goods",
+    "hostnames": [
+      {
+        "name": "shop.localhost",
+        "kind": "Public"
+      },
+      {
+        "name": "admin.shop.localhost",
+        "kind": "Admin"
+      }
+    ],
+    "cultures": [
+      {
+        "culture": "en-us",
+        "default": true
+      },
+      {
+        "culture": "es"
+      },
+      {
+        "culture": "zh-hans",
+        "public": false
+      }
+    ],
+    "publicTheme": "Shop",
+    "defaultPageLayout": "@seed:c5ed0000-0000-4000-8000-000000000101"
+  },
+  "items": [
+    {
+      "id": "b4b4b4b4-0000-4000-8000-000000000001",
+      "contentType": "contentzoneitems",
+      "zone": {
+        "page": "@seed:c5ed0000-0000-4000-8000-000000000002",
+        "slot": "Main"
+      },
+      "fields": {
+        "componentName": "RichText",
+        "componentPropertiesJson": "{\"Content\":\"<h1>Harbor Goods</h1><p>Kit for people who work outside.</p>\"}",
+        "isActive": true
+      }
+    },
+    {
+      "id": "b4b4b4b4-0000-4000-8000-000000000002",
+      "contentType": "contentzoneitems",
+      "zone": {
+        "page": "@seed:c5ed0000-0000-4000-8000-000000000002",
+        "slot": "Main"
+      },
+      "fields": {
+        "componentName": "ContentBlock",
+        "componentPropertiesJson": "{\"ContentBlockID\":\"@seed:b3b3b3b3-0000-4000-8000-000000000001\"}",
+        "isActive": true
+      }
+    },
+    {
+      "id": "b4b4b4b4-0000-4000-8000-000000000003",
+      "contentType": "contentzoneitems",
+      "zone": {
+        "page": "@seed:b2b2b2b2-0000-4000-8000-000000000001",
+        "slot": "Main"
+      },
+      "fields": {
+        "componentName": "FaqCount",
+        "componentPropertiesJson": "{}",
+        "isActive": true
+      }
+    },
+    {
+      "id": "b4b4b4b4-0000-4000-8000-000000000004",
+      "contentType": "contentzoneitems",
+      "zone": {
+        "page": "@seed:b2b2b2b2-0000-4000-8000-000000000001",
+        "slot": "Main"
+      },
+      "fields": {
+        "componentName": "Faq",
+        "componentPropertiesJson": "{\"ListViewName\":\"Accordion\",\"Heading\":\"Common questions\",\"Intro\":\"The questions we hear most.\",\"MaxItems\":5,\"ShowAnswers\":true,\"SortOrder\":\"title-asc\",\"FeaturedFaqId\":\"@seed:11111111-0000-4000-8000-000000000001\",\"TestMarker\":\"help-list\",\"HeadingIcon\":\"fa-solid fa-circle-question\"}",
+        "isActive": true,
+        "metadataJson": "{\"DisplayMode\":\"List\"}"
+      }
+    },
+    {
+      "id": "b4b4b4b4-0000-4000-8000-000000000005",
+      "contentType": "contentzoneitems",
+      "zone": {
+        "page": "@seed:b2b2b2b2-0000-4000-8000-000000000001",
+        "slot": "Main"
+      },
+      "fields": {
+        "componentName": "Faq",
+        "componentPropertiesJson": "{\"FaqId\":\"@seed:11111111-0000-4000-8000-000000000002\",\"ShowBackLink\":true,\"BackLinkText\":\"Back to help\"}",
+        "isActive": true
+      }
+    },
+    {
+      "id": "b4b4b4b4-0000-4000-8000-000000000006",
+      "contentType": "contentzoneitems",
+      "zone": {
+        "page": "@seed:b2b2b2b2-0000-4000-8000-000000000001",
+        "slot": "Main"
+      },
+      "fields": {
+        "componentName": "FaqTopic",
+        "componentPropertiesJson": "{\"PageSize\":2,\"EmptyMessage\":\"No questions in this topic.\"}",
+        "isActive": true
+      }
+    },
+    {
+      "id": "b4b4b4b4-0000-4000-8000-000000000007",
+      "contentType": "contentzoneitems",
+      "zone": {
+        "page": "@seed:b2b2b2b2-0000-4000-8000-000000000002",
+        "slot": "Main"
+      },
+      "fields": {
+        "componentName": "Faq",
+        "componentPropertiesJson": "{\"ViewName\":\"WithRelated\",\"FaqId\":\"@seed:11111111-0000-4000-8000-000000000002\"}",
+        "isActive": true
+      }
+    },
+    {
+      "id": "b4b4b4b4-0000-4000-8000-000000000008",
+      "contentType": "contentzoneitems",
+      "zone": {
+        "item": "@seed:b4b4b4b4-0000-4000-8000-000000000007",
+        "slot": "Related"
+      },
+      "fields": {
+        "componentName": "FaqTopic",
+        "componentPropertiesJson": "{\"EmptyMessage\":\"No inherited topics.\",\"TopicIds@inherit\":{\"type\":\"faqs\",\"relation\":\"TopicIds\"}}",
+        "isActive": true,
+        "metadataJson": "{\"DisplayMode\":\"List\"}"
+      }
+    },
+    {
+      "id": "b4b4b4b4-0000-4000-8000-000000000009",
+      "contentType": "contentzoneitems",
+      "zone": {
+        "item": "@seed:b4b4b4b4-0000-4000-8000-000000000007",
+        "slot": "Related"
+      },
+      "fields": {
+        "componentName": "FaqTopic",
+        "componentPropertiesJson": "{\"PageSize\":10,\"EmptyMessage\":\"No inherited topic.\",\"TopicId@inherit\":{\"type\":\"faqs\",\"relation\":\"TopicIds\"}}",
+        "isActive": true
+      }
+    },
+    {
+      "id": "b4b4b4b4-0000-4000-8000-00000000000a",
+      "contentType": "contentzoneitems",
+      "zone": {
+        "page": "@seed:b2b2b2b2-0000-4000-8000-000000000003",
+        "slot": "Main"
+      },
+      "fields": {
+        "componentName": "RichText",
+        "componentPropertiesJson": "{\"Content\":\"<h1>Our workshop</h1><p>Everything is cut and sewn by the harbor.</p>\"}",
+        "isActive": true
+      }
+    },
+    {
+      "id": "b4b4b4b4-0000-4000-8000-00000000000b",
+      "contentType": "contentzoneitems",
+      "zone": {
+        "page": "@seed:b2b2b2b2-0000-4000-8000-000000000003",
+        "slot": "Main"
+      },
+      "fields": {
+        "componentName": "Image",
+        "componentPropertiesJson": "{\"ImageNodeId\":\"@seed:b3b3b3b3-0000-4000-8000-00000000000a\",\"ShowCaption\":true}",
+        "isActive": true
+      }
+    },
+    {
+      "id": "b4b4b4b4-0000-4000-8000-00000000000c",
+      "contentType": "contentzoneitems",
+      "zone": {
+        "page": "@seed:b2b2b2b2-0000-4000-8000-000000000004",
+        "slot": "Main"
+      },
+      "fields": {
+        "componentName": "CookieList",
+        "componentPropertiesJson": "{}",
+        "isActive": true
+      }
+    },
+    {
+      "id": "b4b4b4b4-0000-4000-8000-00000000000d",
+      "contentType": "contentzoneitems",
+      "zone": {
+        "page": "@seed:b2b2b2b2-0000-4000-8000-000000000005",
+        "slot": "Main"
+      },
+      "fields": {
+        "componentName": "RichText",
+        "componentPropertiesJson": "{\"ViewName\":\"Callout\",\"Content\":\"<p>Free repairs for a year.</p>\"}",
+        "isActive": true
+      }
+    },
+    {
+      "id": "b4b4b4b4-0000-4000-8000-000000000014",
+      "contentType": "contentzoneitems",
+      "zone": {
+        "layout": "@seed:c5ed0000-0000-4000-8000-000000000101",
+        "slot": "Footer"
+      },
+      "fields": {
+        "componentName": "FaqCount",
+        "componentPropertiesJson": "{}",
+        "isActive": true
+      }
+    },
+    {
+      "id": "b4b4b4b4-0000-4000-8000-000000000015",
+      "contentType": "contentzoneitems",
+      "zone": {
+        "layout": "@seed:c5ed0000-0000-4000-8000-000000000101",
+        "slot": "ConsentBanner"
+      },
+      "fields": {
+        "componentName": "ConsentBanner",
+        "componentPropertiesJson": "{}",
+        "isActive": true
+      }
+    }
+  ]
+}

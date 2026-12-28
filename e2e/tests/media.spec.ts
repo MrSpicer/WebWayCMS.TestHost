@@ -8,7 +8,7 @@ import { testPattern } from '../support/seed';
 
 test.describe('media serving', () => {
   test('serves the seeded image bytes with immutable cache headers', async ({ page, request }) => {
-    await open(page, '/zones-landing');
+    await open(page, '/');
     const src = await page.locator('figure.cms-image img').getAttribute('src');
     expect(src).toContain(`/media/${testPattern.hash}/`);
 

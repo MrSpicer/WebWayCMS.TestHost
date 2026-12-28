@@ -10,6 +10,8 @@
     <ProjectReference Include="../../WebWayCMS.Core/WebWayCMS.Core.csproj" />
     <ProjectReference Include="../../WebWayCMS.Presentation/WebWayCMS.Presentation.csproj" />
     <ProjectReference Include="../../WebWayCMS.Articles/WebWayCMS.Articles.csproj" />
+    <!-- Embedded only: as content too, two themes in one host would publish to the same theme.json. -->
+    <Content Remove="theme.json" />
     <EmbeddedResource Include="theme.json" LogicalName="theme.json" />
   </ItemGroup>
 </Project>

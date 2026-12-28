@@ -1,0 +1,135 @@
+{
+  "site": {
+    "id": "517e0000-0000-4000-8000-000000000003",
+    "name": "Meridian Group",
+    "tenant": "7e4a0000-0000-4000-8000-000000000002",
+    "hostnames": [
+      {
+        "name": "corporate.localhost",
+        "kind": "Both"
+      }
+    ],
+    "cultures": [
+      {
+        "culture": "en-us",
+        "default": true
+      },
+      {
+        "culture": "zh-hans"
+      },
+      {
+        "culture": "fr"
+      }
+    ],
+    "publicTheme": "Corporate",
+    "adminTheme": "Corporate",
+    "defaultPageLayout": "@seed:c5ed0000-0000-4000-8000-000000000101"
+  },
+  "items": [
+    {
+      "id": "c4c4c4c4-0000-4000-8000-000000000001",
+      "contentType": "contentzoneitems",
+      "zone": {
+        "page": "@seed:c5ed0000-0000-4000-8000-000000000002",
+        "slot": "Main"
+      },
+      "fields": {
+        "componentName": "RichText",
+        "componentPropertiesJson": "{\"Content\":\"<h1>Meridian Group</h1><p>We build and run ports and railways.</p>\"}",
+        "isActive": true
+      }
+    },
+    {
+      "id": "c4c4c4c4-0000-4000-8000-000000000002",
+      "contentType": "contentzoneitems",
+      "zone": {
+        "page": "@seed:c5ed0000-0000-4000-8000-000000000002",
+        "slot": "Main"
+      },
+      "fields": {
+        "componentName": "Image",
+        "componentPropertiesJson": "{\"ImageNodeId\":\"@seed:c3c3c3c3-0000-4000-8000-00000000000a\",\"ShowCaption\":true}",
+        "isActive": true
+      }
+    },
+    {
+      "id": "c4c4c4c4-0000-4000-8000-000000000003",
+      "contentType": "contentzoneitems",
+      "zone": {
+        "page": "@seed:c2c2c2c2-0000-4000-8000-000000000001",
+        "slot": "Main"
+      },
+      "fields": {
+        "componentName": "RichText",
+        "componentPropertiesJson": "{\"Content\":\"<h1>Company</h1><p>Four thousand people in nine countries.</p>\"}",
+        "isActive": true
+      }
+    },
+    {
+      "id": "c4c4c4c4-0000-4000-8000-000000000004",
+      "contentType": "contentzoneitems",
+      "zone": {
+        "page": "@seed:c2c2c2c2-0000-4000-8000-000000000002",
+        "slot": "Main"
+      },
+      "fields": {
+        "componentName": "RichText",
+        "componentPropertiesJson": "{\"Content\":\"<h1>History</h1><p>From one crane to nine ports.</p>\"}",
+        "isActive": true
+      }
+    },
+    {
+      "id": "c4c4c4c4-0000-4000-8000-000000000005",
+      "contentType": "contentzoneitems",
+      "zone": {
+        "page": "@seed:c2c2c2c2-0000-4000-8000-000000000003",
+        "slot": "Main"
+      },
+      "fields": {
+        "componentName": "RichText",
+        "componentPropertiesJson": "{\"Content\":\"<h1>Early years</h1><p>The first crane was second-hand.</p>\"}",
+        "isActive": true
+      }
+    },
+    {
+      "id": "c4c4c4c4-0000-4000-8000-000000000006",
+      "contentType": "contentzoneitems",
+      "zone": {
+        "page": "@seed:c2c2c2c2-0000-4000-8000-000000000004",
+        "slot": "Main"
+      },
+      "fields": {
+        "componentName": "Article",
+        "componentPropertiesJson": "{\"ArticleListId\":\"@seed:c3c3c3c3-0000-4000-8000-000000000014\",\"MaxItems\":10,\"SortOrder\":\"newest\"}",
+        "isActive": true,
+        "metadataJson": "{\"DisplayMode\":\"List\"}"
+      }
+    },
+    {
+      "id": "c4c4c4c4-0000-4000-8000-000000000007",
+      "contentType": "contentzoneitems",
+      "zone": {
+        "page": "@seed:c2c2c2c2-0000-4000-8000-000000000005",
+        "slot": "Main"
+      },
+      "fields": {
+        "componentName": "RichText",
+        "componentPropertiesJson": "{\"Content\":\"<p>Papers for the board.</p>\"}",
+        "isActive": true
+      }
+    },
+    {
+      "id": "c4c4c4c4-0000-4000-8000-000000000014",
+      "contentType": "contentzoneitems",
+      "zone": {
+        "layout": "@seed:c5ed0000-0000-4000-8000-000000000101",
+        "slot": "Footer"
+      },
+      "fields": {
+        "componentName": "RichText",
+        "componentPropertiesJson": "{\"Content\":\"<p>Meridian Group, registered office Harbor Street 1.</p>\"}",
+        "isActive": true
+      }
+    }
+  ]
+}

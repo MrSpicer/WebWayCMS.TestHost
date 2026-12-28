@@ -1,0 +1,38 @@
+{
+  "site": {
+    "id": "517e0000-0000-4000-8000-000000000004",
+    "name": "Launch Week",
+    "tenant": "7e4a0000-0000-4000-8000-000000000002",
+    "hostnames": [
+      {
+        "name": "campaign.localhost",
+        "kind": "Public"
+      },
+      {
+        "name": "admin.campaign.localhost",
+        "kind": "Admin"
+      }
+    ],
+    "cultures": [
+      {
+        "culture": "en-us",
+        "default": true
+      }
+    ],
+    "defaultPageLayout": "@seed:c5ed0000-0000-4000-8000-000000000101",
+    "settings": {
+      "PublicUrl:BaseUrl": "http://campaign.localhost:45847"
+    }
+  },
+  "items": [
+    {
+      "id": "d1d1d1d1-0000-4000-8000-000000000001",
+      "contentType": "pagelayouts",
+      "publish": true,
+      "fields": {
+        "title": "Wide",
+        "viewName": "_LayoutWide"
+      }
+    }
+  ]
+}

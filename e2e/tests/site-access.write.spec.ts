@@ -3,23 +3,16 @@ import { expect, request as playwrightRequest, test, type APIRequestContext, typ
 import { confirm, login, register, uniqueEmail } from '../support/account';
 import { linkFrom, MAIL_API, mailsTo, waitForMails } from '../support/mail';
 import { McpClient } from '../support/mcp';
+import { DEFAULT_TENANT, origin as siteUrl, sites, WEB } from '../support/sites';
 
 // What belongs to one site only: a role granted there, its settings and its secrets.
-const BASE_URL = process.env.BASE_URL ?? 'http://localhost:45847';
-const DEFAULT_TENANT = '10000000-0000-4000-8000-000000000001';
-const SECOND_SITE = '517e0000-0000-4000-8000-000000000002';
-
-const siteUrl = (host: string) => {
-  const url = new URL(BASE_URL);
-  url.hostname = host;
-  return url.origin;
-};
+const SHOP = sites.shop.id;
 
 let api: APIRequestContext;
 let mcp: McpClient;
 
 test.beforeAll(async () => {
-  api = await playwrightRequest.newContext({ baseURL: BASE_URL });
+  api = await playwrightRequest.newContext({ baseURL: WEB });
   mcp = await new McpClient(api).open();
 });
 
@@ -29,7 +22,7 @@ test.afterAll(async () => {
 
 /** A confirmed user with no role anywhere. */
 async function newUser(browser: Browser): Promise<{ email: string; userId: string }> {
-  const context = await browser.newContext({ baseURL: BASE_URL });
+  const context = await browser.newContext({ baseURL: WEB });
   const page = await context.newPage();
   const email = uniqueEmail();
   await register(page, email);
@@ -62,17 +55,17 @@ test("a role granted on a site counts there, one granted on the tenant on the te
   test.setTimeout(90_000);
   const { email, userId } = await newUser(browser);
   try {
-    await mcp.call('set_site_grants', { userId, roles: ['Editor'], scope: 'Site', scopeId: SECOND_SITE });
-    expect(await reachesAdmin(browser, email, 'admin.second.localhost')).toBe(true);
+    await mcp.call('set_site_grants', { userId, roles: ['Editor'], scope: 'Site', scopeId: SHOP });
+    expect(await reachesAdmin(browser, email, 'admin.shop.localhost')).toBe(true);
     expect(await reachesAdmin(browser, email, 'localhost')).toBe(false);
 
-    await mcp.call('set_site_grants', { userId, roles: [], scope: 'Site', scopeId: SECOND_SITE });
+    await mcp.call('set_site_grants', { userId, roles: [], scope: 'Site', scopeId: SHOP });
     await mcp.call('set_site_grants', { userId, roles: ['Editor'], scope: 'Tenant', scopeId: DEFAULT_TENANT });
-    expect(await reachesAdmin(browser, email, 'admin.second.localhost')).toBe(true);
+    expect(await reachesAdmin(browser, email, 'admin.shop.localhost')).toBe(true);
     expect(await reachesAdmin(browser, email, 'localhost')).toBe(true);
-    expect(await reachesAdmin(browser, email, 'tenant.localhost')).toBe(false);
+    expect(await reachesAdmin(browser, email, 'corporate.localhost')).toBe(false);
   } finally {
-    await mcp.raw('set_site_grants', { userId, roles: [], scope: 'Site', scopeId: SECOND_SITE });
+    await mcp.raw('set_site_grants', { userId, roles: [], scope: 'Site', scopeId: SHOP });
     await mcp.raw('set_site_grants', { userId, roles: [], scope: 'Tenant', scopeId: DEFAULT_TENANT });
   }
 });
@@ -80,27 +73,27 @@ test("a role granted on a site counts there, one granted on the tenant on the te
 test('the draft preview answers an editor on the admin name only', async ({ browser }) => {
   test.setTimeout(90_000);
   const { email, userId } = await newUser(browser);
-  const context = await browser.newContext({ baseURL: siteUrl('admin.second.localhost') });
-  const second = await playwrightRequest.newContext({ baseURL: BASE_URL, extraHTTPHeaders: { Host: 'admin.second.localhost' } });
+  const context = await browser.newContext({ baseURL: siteUrl('admin.shop.localhost') });
+  const second = await playwrightRequest.newContext({ baseURL: WEB, extraHTTPHeaders: { Host: 'admin.shop.localhost' } });
   try {
-    await mcp.call('set_site_grants', { userId, roles: ['Editor'], scope: 'Site', scopeId: SECOND_SITE });
+    await mcp.call('set_site_grants', { userId, roles: ['Editor'], scope: 'Site', scopeId: SHOP });
     const pages = await (await new McpClient(second).open()).call('list_content', { contentType: 'pages' });
-    const preview = `/_preview/${pages.items.find((p: { title: string }) => p.title === 'Second Site Only').id}`;
+    const preview = `/_preview/${pages.items.find((p: { title: string }) => p.title === 'Our Workshop').id}`;
     await login(await context.newPage(), email);
     expect((await context.request.get(preview)).status()).toBe(200);
 
     // The same session on the public name.
     const cookie = (await context.cookies()).map((c) => `${c.name}=${c.value}`).join('; ');
     const ask = async (host: string) => {
-      const as = await playwrightRequest.newContext({ baseURL: BASE_URL, extraHTTPHeaders: { Host: host, Cookie: cookie } });
+      const as = await playwrightRequest.newContext({ baseURL: WEB, extraHTTPHeaders: { Host: host, Cookie: cookie } });
       const status = (await as.get(preview)).status();
       await as.dispose();
       return status;
     };
-    expect(await ask('admin.second.localhost')).toBe(200);
-    expect(await ask('second.localhost')).toBe(404);
+    expect(await ask('admin.shop.localhost')).toBe(200);
+    expect(await ask('shop.localhost')).toBe(404);
   } finally {
-    await mcp.raw('set_site_grants', { userId, roles: [], scope: 'Site', scopeId: SECOND_SITE });
+    await mcp.raw('set_site_grants', { userId, roles: [], scope: 'Site', scopeId: SHOP });
     await Promise.all([context.close(), second.dispose()]);
   }
 });

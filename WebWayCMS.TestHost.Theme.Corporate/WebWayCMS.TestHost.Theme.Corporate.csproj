@@ -9,6 +9,8 @@
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <ProjectReference Include="../../WebWayCMS.Core/WebWayCMS.Core.csproj" />
     <ProjectReference Include="../../WebWayCMS.Presentation/WebWayCMS.Presentation.csproj" />
+    <!-- Embedded only: as content too, two themes in one host would publish to the same theme.json. -->
+    <Content Remove="theme.json" />
     <EmbeddedResource Include="theme.json" LogicalName="theme.json" />
   </ItemGroup>
 </Project>

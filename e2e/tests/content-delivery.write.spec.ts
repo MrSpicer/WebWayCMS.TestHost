@@ -2,14 +2,12 @@ import { expect, request as playwrightRequest, test, type APIRequestContext, typ
 
 import { ADMIN_STATE } from '../support/admin';
 import { McpClient } from '../support/mcp';
+import { ISOLATED, publicOrigin, RENDERING, sites, WEB, type SiteInfo } from '../support/sites';
 
 // The delivery API (/content-api) on the admin host, the rendering-only host and the isolated host: what it returns, what it
 // never does, and to whom. Everything written is titled "E2E Delivery …" and swept before and after.
 test.describe.configure({ mode: 'default' });
 
-const BASE_URL = process.env.BASE_URL ?? 'http://localhost:45847';
-const RENDERING_URL = process.env.RENDERING_URL ?? 'http://localhost:45854';
-const ISOLATED_URL = process.env.ISOLATED_URL ?? 'http://localhost:45857';
 const API = '/content-api';
 const PREFIX = 'E2E Delivery ';
 const run = Date.now().toString(36);
@@ -18,12 +16,19 @@ const POLL = { timeout: 30_000, intervals: [500] };
 const INTERNAL = ['contentzones', 'contentzoneitems', 'routes', 'pagelayouts', 'widgets', 'pagetypes', 'contenttypes', 'segments'];
 
 type Zone = { name: string; items: { id: string; widget: string; settings: Record<string, any>; zones: Zone[] }[] };
-type Host = { name: string; url: string; host?: string; pages: string[]; zonePage: string };
-const PAGES = ['/faq-test', '/fr-ca/faq-test', '/zones', '/fr-ca/zones', '/page-test/nested', '/inherit'];
+type Host = { name: string; url: string; host?: string; pages: [SiteInfo, string][]; zonePage: string };
+// Pages with translated, themed, nested and inheriting widgets.
+const BUSINESS: [SiteInfo, string][] = [
+  [sites.corporate, '/'], [sites.corporate, '/company'], [sites.campaign, '/launch-week'], [sites.campaign, '/lab/nested'],
+];
+const PAGES: [SiteInfo, string][] = [
+  [sites.magazine, '/about'], [sites.magazine, '/fr/a-propos'], [sites.magazine, '/winter-crossing'], [sites.magazine, '/fr/winter-crossing'],
+  [sites.shop, '/help'], [sites.shop, '/account-guide'], ...BUSINESS,
+];
 const HOSTS: Host[] = [
-  { name: 'admin', url: BASE_URL, pages: PAGES, zonePage: '/zones-landing' },
-  { name: 'rendering-only', url: RENDERING_URL, pages: PAGES, zonePage: '/zones-landing' },
-  { name: 'isolated', url: ISOLATED_URL, host: 'tenant.localhost', pages: ['/', '/faq-test'], zonePage: '/faq-test' },
+  { name: 'admin', url: WEB, pages: PAGES, zonePage: '/winter-crossing' },
+  { name: 'rendering-only', url: RENDERING, pages: PAGES, zonePage: '/winter-crossing' },
+  { name: 'isolated', url: ISOLATED, host: 'corporate.localhost', pages: BUSINESS, zonePage: '/company/history/early-years' },
 ];
 
 let admin: APIRequestContext;
@@ -95,7 +100,7 @@ for (const host of HOSTS)
 
     test.beforeAll(async () => {
       api = await context(host);
-      writer = await context({ ...host, url: BASE_URL });
+      writer = await context({ ...host, url: WEB });
       site = await new McpClient(writer).open();
       await sweep(site);
     });
@@ -114,7 +119,7 @@ for (const host of HOSTS)
       const pages = await all(api, 'pages');
       expect(pages.length).toBeGreaterThan(0);
       expect(pages.filter((p) => /users|recycle|permission|dashboard|logs|tenant/i.test(p.slug ?? '')).map((p) => p.slug)).toEqual([]);
-      for (const path of ['/wadmin', '/wadmin/users', '/WADMIN/users/', '//wadmin/users', '/fr-ca/wadmin'])
+      for (const path of ['/wadmin', '/wadmin/users', '/WADMIN/users/', '//wadmin/users', '/fr/wadmin'])
         expect((await byUrl(api, path)).status(), path).toBe(404);
 
       const home = await json(await byUrl(api, '/'));
@@ -183,12 +188,12 @@ for (const host of HOSTS)
       }
     });
 
-    for (const path of host.pages)
-      test(`${path} holds the zones and widgets the site renders`, async ({ page }) => {
-        // Chromium resolves *.localhost itself.
-        const origin = host.host ? host.url.replace('localhost', host.host) : host.url;
-        const delivered = await json(await byUrl(api, path));
-        expect((await page.goto(origin + path))!.status()).toBe(200);
+    for (const [on, path] of host.pages)
+      test(`${on.name} ${path} holds the zones and widgets the site renders`, async ({ page }) => {
+        const there = await context({ ...host, host: on.publicHost });
+        const delivered = await json(await byUrl(there, path));
+        await there.dispose();
+        expect((await page.goto(publicOrigin(on, host.url) + path))!.status()).toBe(200);
         const rendered = await page.evaluate(() => {
           const direct = (root: Element) =>
             [...root.querySelectorAll('.content-zone[data-zone-name]')].filter((z) => {
@@ -207,7 +212,7 @@ for (const host of HOSTS)
         });
         expect(shape([...(delivered.layout?.zones ?? []), ...delivered.zones])).toEqual(rendered);
         expect(await page.title()).toContain(delivered.head.title);
-        expect(delivered.culture).toBe(path.startsWith('/fr-ca/faq') ? 'fr-ca' : 'en-us');
+        expect(delivered.culture).toBe(path === '/fr/a-propos' ? 'fr' : 'en-us');
       });
 
     test('a widget, or a whole zone, that Everyone is denied View on is left out without a publish', async () => {
@@ -261,7 +266,7 @@ test('no admin page is returned by any endpoint, though each is a published page
 
 test("a signed-in admin gets the visitor's answer", async () => {
   const signedIn = await context(HOSTS[0], ADMIN_STATE);
-  for (const path of [`${API}/items/pages?take=200`, `${API}/pages/by-url?path=/faq-test`])
+  for (const path of [`${API}/items/pages?take=200`, `${API}/pages/by-url?path=/about`])
     expect(await json(await signedIn.get(path)), path).toEqual(await json(await admin.get(path)));
   await signedIn.dispose();
 });
@@ -270,17 +275,17 @@ test("a signed-in admin gets the visitor's answer", async () => {
 for (const host of HOSTS.slice(0, 2))
   test(`on the ${host.name} host the language comes from the path or the query, with its fallback, and an unknown one is refused`, async () => {
     const api = await context(host);
-    const text = JSON.stringify((await json(await byUrl(api, '/fr-ca/faq-test'))).zones);
-    expect(text).toContain('Contenu français seulement.');
-    expect(JSON.stringify((await json(await byUrl(api, '/faq-test'))).zones)).not.toContain('Contenu français seulement.');
+    const text = JSON.stringify((await json(await byUrl(api, '/fr/a-propos'))).zones);
+    expect(text).toContain('écrit par ceux qui y étaient');
+    expect(JSON.stringify((await json(await byUrl(api, '/about'))).zones)).not.toContain('écrit par ceux qui y étaient');
 
-    const french = await json(await api.get(`${API}/items/articles/by-slug/premier-article?culture=fr-ca`));
-    expect([french.culture, french.title]).toEqual(['fr-ca', 'Premier article traduit']);
-    const fallback = await json(await api.get(`${API}/items/articles/by-slug/second-seeded-article?culture=fr-ca`));
+    const french = await json(await api.get(`${API}/items/articles/by-slug/traversee-du-champ-de-glace?culture=fr`));
+    expect([french.culture, french.title]).toEqual(['fr', 'La traversée du champ de glace']);
+    const fallback = await json(await api.get(`${API}/items/articles/by-slug/a-boat-for-one?culture=fr`));
     expect(fallback.culture).toBe('en-us');
     expect((await api.get(`${API}/items/articles?culture=it`)).status()).toBe(400);
 
-    const article = await json(await byUrl(api, '/fr-ca/articles-test/premier-article'));
-    expect(article.routeValues.slug).toBe('premier-article');
+    const article = await json(await byUrl(api, '/fr/recits/traversee-du-champ-de-glace'));
+    expect(article.routeValues.slug).toBe('traversee-du-champ-de-glace');
     await api.dispose();
   });

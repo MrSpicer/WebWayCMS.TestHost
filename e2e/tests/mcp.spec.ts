@@ -1,5 +1,7 @@
 import { expect, request, test, type APIRequestContext } from '@playwright/test';
 
+import { WEB } from '../support/sites';
+
 // MCP smoke over streamable HTTP: the endpoint answers with the compose key, refuses a bad one, and
 // the tool surface advertises the media tool and the relation fields (read-only; no content writes).
 // The key matches WebWayCMS.TestHost/docker-compose.yml (a throwaway test stack), like auth.setup.ts.
@@ -47,7 +49,7 @@ async function callTool(request: APIRequestContext, name: string, args: Record<s
 }
 
 test.beforeAll(async () => {
-  const context = await request.newContext({ baseURL: process.env.BASE_URL ?? 'http://localhost:45847' });
+  const context = await request.newContext({ baseURL: WEB });
   const res = await context.post('/mcp', { headers: headers(), data: INITIALIZE });
   expect(res.status(), 'initialize').toBe(200);
   // The server may run stateless and issue no session id; the header is only sent when present.
