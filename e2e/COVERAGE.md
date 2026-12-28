@@ -23,7 +23,7 @@ Spec names leave out `.spec.ts`.
 | API tokens | 08, 12 | `api-tokens.write` |
 | Admin languages | 09 | `admin-languages`, `admin-languages.write` |
 | Rendering-only, minimal, kernel and isolated hosts | 11, 14 | `minimal-host`, `kernel-host`, `isolated-host.write`, `host-modes` |
-| MCP tools | 12 | `mcp`, `mcp-users.write`, `mcp-content.write`, `mcp-catalog.exclusive`, the MCP guard |
+| MCP tools | 12 | `mcp`, `mcp-users.write`, `mcp-content.write`, `mcp-catalog.exclusive`; `mcp-guard.last` fails on a tool that no test calls |
 | CSP, sanitizing, headers, rate limits | 13 | `security`, `first-party-assets` |
 | Seeding | 15 | every read-only spec asserts seeded content |
 | Media upload and images | 16 | `media`, `media.write` |
@@ -41,7 +41,7 @@ Spec names leave out `.spec.ts`.
 | Personal data export and erasure | 08, gdpr-guide | `personal-data.write` |
 | Redaction | 27 | `redaction.write` |
 | Management and delivery APIs | 28 | `content-api.write`, `content-delivery.write` |
-| Phone layout of the public sites |  | the `phone` project |
+| Phone layout of the public sites |  | `phone` |
 
 ## Known gaps
 
@@ -75,8 +75,8 @@ The suite was written for one main site before the four sites existed. Each of i
 | `admin` | /wadmin/pages lists every seeded page plus the default Home and Dashboard | `admin` | Shop, Magazine |
 | `admin` | /wadmin/articlelists lists Test Articles, which lists both articles | `admin` | Shop, Magazine |
 | `admin` | the faq-test draft preview reads drafts for that request only | `admin` | Shop, Magazine |
-| `api-tokens.write` | a token works on the sites chosen for it, which can be changed | `api-tokens.write` | all |
-| `api-tokens.write` | an admin changes the sites of a token | `api-tokens.write` | all |
+| `api-tokens.write` | a token works on the sites chosen for it, which can be changed | `api-tokens.write` | Magazine, Shop |
+| `api-tokens.write` | an admin changes the sites of a token | `api-tokens.write` | Magazine, Shop |
 | `articles` | emits the seeded meta description | `articles` | Magazine |
 | `articles` | lists the articles newest first with dates, summaries and detail links | `articles` | Magazine |
 | `articles` | a list link navigates to the article detail | `articles` | Magazine |
@@ -103,26 +103,26 @@ The suite was written for one main site before the four sites existed. Each of i
 | `consent` | the banner is shown and no gated script or embed loads before consent, also on a cached page | `consent` | Shop |
 | `consent` | accepting a category loads its script, rejecting withdraws it and deletes its cookies | `consent` | Shop |
 | `consent` | rejecting loads nothing and the choice holds across a reload | `consent` | Shop |
-| `content-api.write` | the same work through REST and through MCP gives the same item | `content-api.write` | Magazine |
-| `content-api.write` | a page takes children, which move; the widgets of a zone take an order | `content-api.write` | Magazine |
-| `content-api.write` | a write without a culture changes the default language, whatever the admin's language cookie says | `content-api.write` | Magazine |
-| `content-api.write` | a limited user sees and counts only what they may view, by token and by cookie | `content-api.write` | Magazine |
-| `content-api.write` | a rule on one zone lets a user add widgets there and nowhere else, by REST and by MCP | `content-api.write` | Magazine |
-| `content-api.write` | a limited token sent with an admin's cookie keeps the token's limits | `content-api.write` | Magazine |
-| `content-api.write` | a cookie write needs the antiforgery header, and no sign-in is a 401 rather than a redirect | `content-api.write` | Magazine |
-| `content-api.write` | tokens are refused while the switch is off, on another site and on a public name | `content-api.write` | Magazine |
-| `content-api.write` | the second of two edits with the same If-Match is a 412 | `content-api.write` | Magazine |
-| `content-api.write` | an open editor is told that the change came through the API | `content-api.write` | Magazine |
-| `content-api.write` | the OpenAPI document needs the same rights and lists every endpoint | `content-api.write` | Magazine |
-| `content-delivery.write` | returns published content, and never the admin's or an internal type | `content-delivery.write` | Shop, Corporate |
-| `content-delivery.write` | shows a publish, and never a draft, a binned item or an unpublished edit | `content-delivery.write` | Shop, Corporate |
-| `content-delivery.write` | never returns the fields that are kept out | `content-delivery.write` | Shop, Corporate |
-| `content-delivery.write` | each allowed origin gets its own header on a cached answer, and an unlisted one none | `content-delivery.write` | Shop, Corporate |
-| `content-delivery.write` | ${path} holds the zones and widgets the site renders | `content-delivery.write` | Shop, Corporate |
-| `content-delivery.write` | a widget, or a whole zone, that Everyone is denied View on is left out without a publish | `content-delivery.write` | Shop, Corporate |
-| `content-delivery.write` | no admin page is returned by any endpoint, though each is a published page | `content-delivery.write` | Shop, Corporate |
-| `content-delivery.write` | a signed-in admin gets the visitor's answer | `content-delivery.write` | Shop, Corporate |
-| `content-delivery.write` | on the ${host.name} host the language comes from the path or the query, with its fallback, and an unknown one is refused | `content-delivery.write` | Shop, Corporate |
+| `content-api.write` | the same work through REST and through MCP gives the same item | `content-api.write` | Magazine, Shop |
+| `content-api.write` | a page takes children, which move; the widgets of a zone take an order | `content-api.write` | Magazine, Shop |
+| `content-api.write` | a write without a culture changes the default language, whatever the admin's language cookie says | `content-api.write` | Magazine, Shop |
+| `content-api.write` | a limited user sees and counts only what they may view, by token and by cookie | `content-api.write` | Magazine, Shop |
+| `content-api.write` | a rule on one zone lets a user add widgets there and nowhere else, by REST and by MCP | `content-api.write` | Magazine, Shop |
+| `content-api.write` | a limited token sent with an admin's cookie keeps the token's limits | `content-api.write` | Magazine, Shop |
+| `content-api.write` | a cookie write needs the antiforgery header, and no sign-in is a 401 rather than a redirect | `content-api.write` | Magazine, Shop |
+| `content-api.write` | tokens are refused while the switch is off, on another site and on a public name | `content-api.write` | Magazine, Shop |
+| `content-api.write` | the second of two edits with the same If-Match is a 412 | `content-api.write` | Magazine, Shop |
+| `content-api.write` | an open editor is told that the change came through the API | `content-api.write` | Magazine, Shop |
+| `content-api.write` | the OpenAPI document needs the same rights and lists every endpoint | `content-api.write` | Magazine, Shop |
+| `content-delivery.write` | returns published content, and never the admin's or an internal type | `content-delivery.write` | all but Magazine |
+| `content-delivery.write` | shows a publish, and never a draft, a binned item or an unpublished edit | `content-delivery.write` | all but Magazine |
+| `content-delivery.write` | never returns the fields that are kept out | `content-delivery.write` | all but Magazine |
+| `content-delivery.write` | each allowed origin gets its own header on a cached answer, and an unlisted one none | `content-delivery.write` | all but Magazine |
+| `content-delivery.write` | ${path} holds the zones and widgets the site renders | `content-delivery.write` | all but Magazine |
+| `content-delivery.write` | a widget, or a whole zone, that Everyone is denied View on is left out without a publish | `content-delivery.write` | all but Magazine |
+| `content-delivery.write` | no admin page is returned by any endpoint, though each is a published page | `content-delivery.write` | all but Magazine |
+| `content-delivery.write` | a signed-in admin gets the visitor's answer | `content-delivery.write` | all but Magazine |
+| `content-delivery.write` | on the ${host.name} host the language comes from the path or the query, with its fallback, and an unknown one is refused | `content-delivery.write` | all but Magazine |
 | `faq-routes` | resolves the FAQ named by the URL slug | `help-routes` | Shop |
 | `faq-routes` | the List-mode Faq yields on a widget route; FaqCount and FaqTopic still render | `help-routes` | Shop |
 | `faq-routes` | the sanitized Refunds answer renders without script or handlers | `help-routes` | Shop |
@@ -148,11 +148,11 @@ The suite was written for one main site before the four sites existed. Each of i
 | `first-party-assets` | signed-out Identity pages | `first-party-assets` | Magazine, Corporate |
 | `first-party-assets` | account pages | `first-party-assets` | Magazine, Corporate |
 | `first-party-assets` | admin screens | `first-party-assets` | Magazine, Corporate |
-| `isolated-host.write` | serves its tenant, and is ready | `isolated-host.write` | Corporate |
-| `isolated-host.write` | has no ${path} | `isolated-host.write` | Corporate |
-| `isolated-host.write` | serves no other tenant, whatever the host name | `isolated-host.write` | Corporate |
-| `isolated-host.write` | shows a publish made on the admin host within a poll | `isolated-host.write` | Corporate |
-| `isolated-host.write` | follows a setting and a host name of its site within a poll | `isolated-host.write` | Corporate |
+| `isolated-host.write` | serves its tenant, and is ready | `isolated-host.write` | Corporate, Campaign |
+| `isolated-host.write` | has no ${path} | `isolated-host.write` | Corporate, Campaign |
+| `isolated-host.write` | serves no other tenant, whatever the host name | `isolated-host.write` | Corporate, Campaign |
+| `isolated-host.write` | shows a publish made on the admin host within a poll | `isolated-host.write` | Corporate, Campaign |
+| `isolated-host.write` | follows a setting and a host name of its site within a poll | `isolated-host.write` | Corporate, Campaign |
 | `kernel-host` | seeds Home and serves it as a whole page | `kernel-host` | kernel host |
 | `kernel-host` | has no ${path} | `kernel-host` | kernel host |
 | `kernel-host` | has no MCP endpoint | `kernel-host` | kernel host |
@@ -161,14 +161,14 @@ The suite was written for one main site before the four sites existed. Each of i
 | `layout` | every seeded page title appears in the navbar exactly once | `navigation` | Campaign |
 | `layout` | the navbar omits admin, reserved and parameterized routes | `navigation` | Campaign |
 | `layout` | the default Home page renders an empty main area | `navigation` | Campaign |
-| `layouts` | a page that picks the Wide layout renders in it, with its Banner layout zone | `layouts` | Magazine |
-| `layouts` | a view that sets its own layout keeps it, whatever layout its page picks | `layouts` | Magazine |
-| `layouts` | pages that pick no layout render in the site default | `layouts` | Magazine |
-| `layouts` | the rendering-only host renders the same layouts | `layouts` | Magazine |
-| `layouts` | /wadmin/pagelayouts lists the seeded layouts and marks the site default | `layouts` | Magazine |
-| `layouts` | the layout editor shows the layout's own zones | `layouts` | Magazine |
-| `layouts` | a layout previews on its own, with its zones | `layouts` | Magazine |
-| `layouts` | a page's editor links to its layout: its own choice, else the site default | `layouts` | Magazine |
+| `layouts` | a page that picks the Wide layout renders in it, with its Banner layout zone | `layouts` | Magazine, Campaign |
+| `layouts` | a view that sets its own layout keeps it, whatever layout its page picks | `layouts` | Magazine, Campaign |
+| `layouts` | pages that pick no layout render in the site default | `layouts` | Magazine, Campaign |
+| `layouts` | the rendering-only host renders the same layouts | `layouts` | Magazine, Campaign |
+| `layouts` | /wadmin/pagelayouts lists the seeded layouts and marks the site default | `layouts` | Magazine, Campaign |
+| `layouts` | the layout editor shows the layout's own zones | `layouts` | Magazine, Campaign |
+| `layouts` | a layout previews on its own, with its zones | `layouts` | Magazine, Campaign |
+| `layouts` | a page's editor links to its layout: its own choice, else the site default | `layouts` | Magazine, Campaign |
 | `layouts.write` | a layout zone edit is a draft until the layout publishes, then live on both hosts | `layouts.write` | Magazine |
 | `layouts.write` | Discard changes returns the layout's zones to what is live | `layouts.write` | Magazine |
 | `layouts.write` | a layout that is the site default, or that a page picks, can't be deleted | `layouts.write` | Magazine |
@@ -230,9 +230,9 @@ The suite was written for one main site before the four sites existed. Each of i
 | `security` | /wadmin redirects to the Identity login page | `security` | all |
 | `security` | a draft preview URL is a 404 without an Admin/Editor session | `security` | all |
 | `security` | an unknown URL is a 404 | `security` | all |
-| `site-access.write` | a role granted on a site counts there, one granted on the tenant on the tenant's sites | `site-access.write` | all |
-| `site-access.write` | the draft preview answers an editor on the admin name only | `site-access.write` | all |
-| `site-access.write` | account emails, the CSP and secrets follow the site's own settings | `site-access.write` | all |
+| `site-access.write` | a role granted on a site counts there, one granted on the tenant on the tenant's sites | `site-access.write` | Magazine, Shop, Corporate |
+| `site-access.write` | the draft preview answers an editor on the admin name only | `site-access.write` | Magazine, Shop, Corporate |
+| `site-access.write` | account emails, the CSP and secrets follow the site's own settings | `site-access.write` | Magazine, Shop, Corporate |
 | `sites` | each host name serves its own Home, on both hosts | `sites` | Magazine, Shop |
 | `sites` | the same URL is another page on each site | `sites` | Magazine, Shop |
 | `sites` | a site does not serve or link the other's pages | `sites` | Magazine, Shop |

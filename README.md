@@ -1,11 +1,10 @@
 # WebWayCMS.TestHost
 
-The integration host for WebWayCMS: a small site that consumes the CMS the way a real host would and
-exercises it end to end. It adds its own content types, widgets, form components, page types and
-code routes. On boot it seeds a complete test site, which the [Playwright suite](#playwright-suite)
-in `e2e/` checks. It lives as a submodule at `WebWayCMS.TestHost/` in the CMS repo and builds the CMS
+The integration host for WebWayCMS: it consumes the CMS the way a real host would and exercises it end to end. It adds
+its own content types, widgets, form components, page types, code routes and themes. On boot it seeds
+[four sites on two tenants](#sites), in several languages and themes, which the [Playwright suite](#playwright-suite) in `e2e/` checks. It lives as a submodule at `WebWayCMS.TestHost/` in the CMS repo and builds the CMS
 libraries from source through a **project reference** to the metapackage (`../WebWayCMS/WebWayCMS.csproj`). `KernelHost/`
-is a second host on `WebWayCMS.Kernel` alone, and `MinimalHost/` renders this same site on the fewest packages. No package
+is a second host on `WebWayCMS.Kernel` alone, and `MinimalHost/` renders the default tenant's sites on the fewest packages. No package
 feed or packing step is needed.
 
 ## Quick start
@@ -28,6 +27,19 @@ For a faster restart after a code change, `-u` (`--update`, implies `-p`) rebuil
 recreates only the `web` container, then `rendering`, `minimal` and `isolated` once `web` is healthy; postgres, smtp4dev and the
 data are left alone (it fails if the stack is not running, and an unchanged image recreates nothing).
 
+## Sites
+
+| Site | Tenant | Host names | Languages | Theme | What it carries |
+|---|---|---|---|---|---|
+| **Field Notes** (Magazine, the default site) | default | `localhost`, `127.0.0.1` | en-us, fr, fr-ca | `Magazine` | article lists, a second page layout, SEO fields, translated slugs, a fallback chain (fr-ca → fr → en-us) |
+| **Harbor Goods** (Shop) | default | `shop.localhost` (public), `admin.shop.localhost` (admin) | en-us, es, zh-hans (admin only) | `Shop` | the FAQ help centre, inherited widgets, segments, the consent banner and cookie list |
+| **Meridian Group** (Corporate) | `Business` | `corporate.localhost` | en-us, zh-hans, fr | `Corporate` (public and admin) | nested pages, images, a role with rules from a seed file, a robots.txt setting |
+| **Launch Week** (Campaign) | `Business` | `campaign.localhost` (public), `admin.campaign.localhost` (admin) | en-us | none: the host's own Bootstrap views | landing pages on several page views, and the technical fixtures under `/lab` |
+
+A browser resolves `*.localhost` itself: open `http://shop.localhost:45847/`. With curl, send the name:
+`curl -H 'Host: shop.localhost' http://localhost:45847/`. A public name serves no admin, account pages, MCP or preview.
+The `Business` tenant has a database of its own, `business`, on the same server.
+
 ## Hosts and ports
 
 All compose values are hardcoded; this is a throwaway test stack.
@@ -35,15 +47,15 @@ All compose values are hardcoded; this is a throwaway test stack.
 | Service | URL / port | What it is |
 |---|---|---|
 | `web` | `http://localhost:45847` | Full / admin mode (`AddWebWayCms` + `UseWebWayCms`): admin UI at `/wadmin`, JSON content seeding, MCP at `/mcp`, the content APIs at `/api/content` and `/content-api` |
-| `rendering` | `http://localhost:45854` | Rendering-only mode (`WEBWAYCMS_DEPLOYMENT_MODE=rendering` → `AddWebWayCmsRendering` + `UseWebWayCmsRendering`), on the **same database**: no admin, no MCP. It sees the admin host's publishes through the shared cache-generation stamp, within one poll interval (5 s) |
-| `minimal` | `http://localhost:45856` | `MinimalHost/`: this site, rendering-only, on the **same database**, built on `WebWayCMS.Kernel` plus the modules its pages use (`Articles`, `ContentBlocks`, `Media`). No accounts, admin or MCP server assembly is in its image. It compiles this project's public sources (registrations shared through `SiteHostSetup`), and prepares no database (`Tenancy__Provision=false`), which `web` does |
-| `isolated` | `http://tenant.localhost:45857` | The second tenant alone (`Tenancy__Mode=Isolated`): a rendering-only host that is given the database `second-tenant` and nothing else, neither the main database nor its certificate. Any other host name shows the same site, since it knows no other |
+| `rendering` | `http://localhost:45854` | Rendering-only mode (`WEBWAYCMS_DEPLOYMENT_MODE=rendering` → `AddWebWayCmsRendering` + `UseWebWayCmsRendering`), on the **same databases**: no admin, no MCP. It sees the admin host's publishes through the shared cache-generation stamp, within one poll interval (5 s). A host name it doesn't know is a 404 (`Sites__UnknownHost=NotFound`); `web` shows the default site |
+| `minimal` | `http://localhost:45856` | `MinimalHost/`: the default tenant's two sites (`Tenancy__Served`), rendering-only, without their themes (`Themes__Ignore=Public`), on the **same database**, built on `WebWayCMS.Kernel` plus the modules its pages use (`Articles`, `ContentBlocks`, `Media`). No accounts, admin or MCP server assembly is in its image. It compiles this project's public sources (registrations shared through `SiteHostSetup`), and prepares no database (`Tenancy__Provision=false`), which `web` does |
+| `isolated` | `http://corporate.localhost:45857`, `http://campaign.localhost:45857` | The `Business` tenant alone (`Tenancy__Mode=Isolated`): a rendering-only host that is given the database `business` and nothing else, neither the main database nor its certificate |
 | `kernel` | `http://localhost:45855` | `KernelHost/`: `WebWayCMS.Kernel` alone, on its own database `kernel-host` on the same server. No accounts, admin or MCP assembly is in its image; it creates its tables and serves the seeded Home page |
-| `db` | `localhost:16196` → 5432 | `postgres:18-alpine`, database/user/password `integration-host`, volume `integration-host_pgdata`. On a fresh volume it also creates the database and user `second-tenant`; that user can't open the main database |
+| `db` | `localhost:16196` → 5432 | `postgres:18-alpine`, database/user/password `integration-host`, volume `integration-host_pgdata`. On a fresh volume it also creates the database and user `business`; that user can't open the main database |
 | `smtp4dev` | `http://localhost:45852` (UI + REST API), SMTP `localhost:45853` | Mail catcher, see [Email](#email) |
 
-All hosts run as `Production`, with `PublicUrl__BaseUrl` set to their own URL. Their healthcheck is
-`/healthz/ready`. `rendering`, `minimal` and `isolated` start only after `web` is healthy, so no two hosts run EF migrations
+All hosts run as `Production`, with `PublicUrl__BaseUrl` set to their own URL; the seed gives every site but the default one its own
+as a site setting. Their healthcheck is `/healthz/ready`. `web` runs scheduled publishing every 5 seconds (`Scheduling__PollInterval`). `rendering`, `minimal` and `isolated` start only after `web` is healthy, so no two hosts run EF migrations
 against the database at the same time. `web` and `rendering` raise the Identity rate limit to 100 requests per minute
 (`AuthRateLimiting__PermitLimit`; the CMS default is 5) so the e2e account flows fit.
 
@@ -55,7 +67,7 @@ The delivery API (`/content-api`) is on for `web`, `rendering` and `isolated`, f
 `https://two.example`. The management API (`/api/content`) takes the same tokens as MCP. This host keeps its `segments` type and a FAQ's
 helpfulness rating out of the delivery API, as an example of each opt-out.
 
-A volume from before the `second-tenant` user existed (kept with `-p`) leaves that tenant unavailable. Start fresh once.
+A volume from before the `business` user existed (kept with `-p`) leaves that tenant unavailable. Start fresh once.
 
 ## Accounts, MCP and CKEditor
 
@@ -122,58 +134,99 @@ All of this lives in this project, with no CMS source changes (`Program.cs`):
 - **Widgets:** `Faq`, `FaqCount` and `FaqTopic`, with the two routable ones registered as
   `IRoutableViewComponent` (both modes). See [Test widgets](#test-widgets).
 - **Form components:** `StarRating` and `IconPicker`. See [Host form components](#host-form-components).
-- **Content variants / the paid-module seam:** the seed's `site` block enables `en-us` (default) and `fr-ca`;
-  `contentseed/fr.json` translates the FAQ Test page (published) plus a `RichText` widget that exists only in French, and
-  translates the first article. `SegmentVariantResolver` (a cookie-selected `ww_segment`) replaces the free culture-only
-  resolver, and `SegmentAdminVariantAxis` adds the segment axis beside the language axis in the admin variant switcher.
-  `/_diag/segment?value=<segments node id>` selects one for the browser (omit `value` to clear).
+- **Languages and segments:** the languages come from each site's `site` block. `SegmentVariantResolver` (a cookie-selected
+  `ww_segment`) replaces the culture-only resolver, and `SegmentAdminVariantAxis` adds the segment axis beside the language
+  axis in the admin variant switcher. `/_diag/segment?value=<segments node id>` selects one for the browser (omit `value` to clear).
+- **Themes:** `WebWayCMS.TestHost.Theme.{Magazine,Shop,Corporate}`, registered in `SiteHostSetup`. Each uses other parts of the theme system:
+
+  | Theme | What it replaces |
+  |---|---|
+  | `Magazine` | the layout and a second layout file (`_LayoutFeature`), an Article list variant (`list.Cards`), account page styles |
+  | `Shop` | the layout with a `ConsentBanner` zone, the `RichText` and `Faq` views, an `edit.*` view |
+  | `Corporate` | the layout, and the admin: `admin.css` and the navbar |
+
+  None ships a script: the phone menu is a `<details>`.
 - **Log probe:** `/_diag/log?id=<guid>` logs one warning on the site it is called on, to see which database keeps it.
 - **Page types:** `PageTestHub`, `ZoneShowcasePage` and `ConfiguredPage`. See [Page controller types](#page-controller-types).
-- **Code routes:** `CodeTestController`'s `[CmsRoute]` attributes under `/code-test`: literals,
+- **Code routes:** `CodeTestController`'s `[CmsRoute]` attributes under `/lab/routes` (on every site, as code routes are): literals,
   `{name}`, `{id:int}`, `{query?}`, `{id:guid}`, `page-{slug}`, `{**path}`, a regex constraint, a custom action,
   and nav-named entries.
-- **Page layouts:** a second layout file, `Views/Shared/_LayoutWide.cshtml` (`data-testid="layout-wide"`, a
-  `Banner` layout zone), is the **Wide** page layout (`contentseed/layouts.json`). `/layout-test` picks it;
-  `/layout-own` picks it too, but its view (`ZoneShowcasePage/OwnLayout`) sets `Layout = "_Layout"` itself, which wins.
-- **View overrides:** the public site is **Bootstrap**. `Views/Shared/_Layout.cshtml` defines the layout,
-  with a `RouteNavigation` navbar and the `Footer` layout zone (owned by the CMS seed's **Default** page layout, the
-  site default). The host shadows the CMS's
-  `RouteNavigation/view.default` and every `Layout/view.*` with Bootstrap versions (host views outrank
-  the RCL). The admin navbar is unaffected, because it renders `admin.Navbar`.
+- **Page layouts:** `Views/Shared/_LayoutWide.cshtml` (`data-testid="layout-wide"`, a `Banner` layout zone) is Campaign's
+  **Wide** page layout. `/wide` picks it; `/own-layout` picks it too, but its view (`ZoneShowcasePage/OwnLayout`) sets
+  `Layout = "_Layout"` itself, which wins.
+- **View overrides:** the host's own public views are **Bootstrap**, seen on the site without a theme (Campaign).
+  `Views/Shared/_Layout.cshtml` has a `RouteNavigation` navbar and the `Footer` layout zone, and the host replaces the CMS's
+  `RouteNavigation/view.default` and every `Layout/view.*`. The admin navbar is unaffected, because it renders `admin.Navbar`.
 
 **`GET /_diag/extensibility`** (admin host; the rendering host has no admin handler registry, so `handler_in_registry` fails there) runs 10 checks that the wiring works, and should report 10/10:
 `faq_entity_in_model`, `faq_table_exists`, `migration_histories` (AddFaqs only in the host history),
 `content_store_registered`, `handler_in_registry`, `mapper_works`, `widget_seeded` (`Faq` supports list,
-`FaqCount` doesn't), `routable_widgets_registered`, `route_seeded` (`/code-test`) and `form_components_seeded`.
+`FaqCount` doesn't), `routable_widgets_registered`, `route_seeded` (`/lab/routes`) and `form_components_seeded`.
 
 ## Seeded fixtures
 
-A fresh boot of the admin host seeds the whole test site through the JSON content seeder, so nothing
-has to be created by hand in `/wadmin` before anything can be asserted. The fixtures span both source
-providers:
+A fresh boot of the admin host seeds the four sites through the JSON content seeder, so nothing has to be created by hand in
+`/wadmin`. The files are flat in `contentseed/` (the seeder doesn't look in subfolders), named `{site}-{topic}.json`:
 
-| File | Provider | Contents |
+| File | Contents |
+|---|---|
+| `{site}-site.json` | the `site` block with its settings (Corporate's also declares the tenant), its page layouts or segments |
+| `{site}-pages.json` | its pages |
+| `{site}-content.json` | articles, content blocks, images (`@media:media/…`) and Campaign's own FAQs |
+| `{site}-zones.json` | the widgets on its pages and in its layouts' zones |
+| `{site}-{language}.json` | one translation: pages, widgets and articles |
+| `corporate-permissions.json` | the rules of the role `Press Officers` |
+| `campaign-lab.json` | the technical pages under `/lab` |
+| `Fixtures/faqs.contentseed.json` | Shop's FAQ topics and FAQs, as an embedded resource, so both seed sources are used |
+
+The CMS's own pages (Home `/`, the `/wadmin` Dashboard, `/wadmin/users`, `/wadmin/roles`) come from the CMS's seed files, once per
+site; each site fills its Home through zone items.
+
+Seed ids tell the site and the kind: `a…` Magazine, `b…` Shop, `c…` Corporate, `d…` Campaign, then `1` layouts, `2` pages, `3` content,
+`4` zone items, `5` translations (`a2a2a2a2-…` is a Magazine page). Shop's FAQs are `11111111-…` and its topics `55555555-…`.
+
+Pages and what is on them:
+
+| Site | Page | Widgets, in order |
 |---|---|---|
-| `Fixtures/faqs.contentseed.json` | embedded resource (`.contentseed.json` suffix) | 2 `faqtopics` + 7 `faqs` items |
-| `contentseed/pages.json` | disk folder (`ContentSeed:Path` defaults to `contentseed`) | the site (`site` block: id `517e0000-…-000000000001`, host names `localhost` and `127.0.0.1`, cultures `en-us` (default) + `fr-ca`, `defaultPageLayout` = the CMS's Default layout) and 10 `pages` items |
-| `contentseed/second-site.json` | disk folder | a second site in the same database: host names `second.localhost` (`Public`) and `admin.second.localhost` (`Admin`), a `/faq-test` of its own, `/second-only`, and a welcome text on its Home |
-| `contentseed/second-tenant.json` | disk folder | a second tenant with its own database, `second-tenant` on the same server (`ConnectionStrings:SecondTenant`), and its site: host name `tenant.localhost`, a page at `/faq-test` and text on Home (`e2e/tests/tenants.write.spec.ts`) |
-| `contentseed/content.json` | disk folder | 4 `contentblocks`, 1 `images` (`@media:media/test-pattern.png`), 1 `articlelists` + 2 `articles` |
-| `contentseed/zones.json` | disk folder | zone items (`zone` locators) filling every page's zones and the Default layout's `Footer`, see below |
-| `contentseed/layouts.json` | disk folder | the **Wide** `pagelayouts` item (`_LayoutWide`) and a `RichText` "Seeded wide banner" in its `Banner` zone |
-| `contentseed/fr.json` | disk folder | `culture: fr-ca` variant items: the FAQ Test page translation, a French-only `RichText` widget, and a translated article |
-| `contentseed/segments.json` | disk folder | 2 `segments` items (the worked-example segment axis) |
+| Magazine | `/stories`, `/news` | `Article` **List**, which owns `/stories/{slug}` and `/news/{slug}` |
+| | `/about`, `/about/team` | `RichText`; `/about` fills every SEO field |
+| | `/winter-crossing` | in the **Feature** layout: `Layout` with nested `RichText` and `ContentBlock` |
+| | `/drafts-desk` | `RichText`, for the history and review tests |
+| Shop | `/help` | `FaqCount`; `Faq` **List** (accordion); `Faq` **Single** (owns `/help/{slug}`); `FaqTopic` (page size 2, owns `/help/topics/{topic}`) |
+| | `/account-guide` | `Faq` **Single** with a `Related` drop zone holding two inheriting `FaqTopic` widgets, see below |
+| | `/workshop`, `/offers` | `RichText`, an `Image` on `/workshop` |
+| | `/privacy` | `CookieList` |
+| Corporate | `/company` → `/history` → `/early-years` | `RichText`, three levels deep |
+| | `/press` | `Article` **List** |
+| | `/board-papers` | `RichText`, kept from robots |
+| Campaign | `/launch-week` (`TwoColumn` view) | `PageHeader`: `ContentBlock`; `PageMain`: `Layout` with nested `ContentBlock` and `Faq` **List**; `PageAside`: `FaqCount` |
+| | `/sign-up` (`Landing` view) | `LandingHero`: `ContentBlock`, `Image`; `PageMain`: `Faq` **List**; `LandingCta`: `FaqCount` |
+| | `/wide`, `/own-layout` | the Wide layout, and a view that sets its own |
+| | `/lab`, `/lab/fields`, `/lab/nested` | page diagnostics, every config field type, a view without zones |
 
-The CMS's own pages (Home `/`, the `/wadmin` Dashboard, `/wadmin/users`, `/wadmin/roles`) come from the
-CMS's seed file, not these.
+The seed `id` in each file is a **stable key, not a node id**. The ledger maps it to a CMS-generated
+`ContentNode.Id`, so Playwright keys off **slugs**, not seed guids. Cross-item references (e.g.
+`/lab/fields`' featured FAQ, and the `nested` page's `parentNodeId` →
+`/lab`) use `@seed:{guid}` tokens resolved through the ledger, within one site.
 
-Seed-id ranges: `11111111-…` FAQs, `22222222-…` pages, `33333333-…` other content, `44444444-…` zone items,
-`55555555-…` FAQ topics, `77777777-…` page layouts, `88888888-…` segments, `a1a1a1a1-…` French variant items, `99999999-…` the second site, `bbbbbbbb-…` the second tenant.
+`/account-guide` is the widget inheritance example (see the CMS's `docs/widget-system.md` → Widget Context and
+Inherited Fields). Widgets dropped into the FAQ widget's `Related` drop zone show that FAQ's topics. The
+parent needs only the two views that contain the zone. The children are ordinary `FaqTopic` widgets whose
+topic pickers are bound to "FAQ › Topics". The children follow different FAQs depending on the URL:
 
-Because the second site sets its host names' kinds, the stack serves `/wadmin`, the account pages and MCP only on
-declared names that are not `Public`: `localhost`, `127.0.0.1`, `admin.second.localhost` and `tenant.localhost`. Any other name shows the
-default site without them. Reach the second site with `curl -H 'Host: second.localhost' http://localhost:45847/`, or in a
-browser at `http://second.localhost:45847/`.
+- On `/account-guide` they follow the configured FAQ (General, Billing).
+- On `/account-guide/billing-update-card` they follow the URL's FAQ (Billing, General). The FAQ is inferred
+  from the parent's view model, with no parent code.
+- On `/account-guide/topics/billing` the Single child's own route wins for that child.
+
+A widget added to the zone in the editor starts out inheriting (List: all topics; Single: the first,
+with an Item choice).
+
+Seeding is **idempotent**. An admin edit to a seeded item survives reboots, and changing a fixture file
+re-applies it as a new version on the same node. To build the site by hand instead, disable seeding with
+`WEBWAYCMS_SKIP_CONTENTSEED=true` (or `ContentSeed:Enabled=false`) and visit a page once so its lazily
+created zones exist.
 
 FAQ topics `general` and `billing` (both published) are the host's `faqtopics` content type. Each FAQ
 names its topic with `"faqTopicId": "@seed:5555…"`, a containment relation
@@ -199,48 +252,6 @@ FAQ slugs:
 pages), and on `billing` it matches **2**. The ratings are all distinct, so `data-faq-rating` assertions
 pin the right row.
 
-Page slugs: `faq-test`, `page-test` (+ its child `page-test/nested`), `zones`, `zones-landing`,
-`configured`, `articles-test`, `inherit`.
-
-Seeded zone content. Every page is published with its zones, so nothing is pending:
-
-| Page / zone | Items, in order |
-|---|---|
-| `/faq-test` `Main` | `FaqCount`; `Faq` **List** (`list.Accordion`, heading "Seeded FAQ List", featured `general-reset-password`, `data-cfg-testmarker="faq-test-list"`); `Faq` **Single** (configured `general-account-page`, owns `/faq-test/{slug}`); `FaqTopic` (page size 2) |
-| Default layout `Footer` | `FaqCount` (on every page rendered in `_Layout`) |
-| Wide layout `Banner` | `RichText` "Seeded wide banner" (on `/layout-test`) |
-| `/zones` `PageHeader` | `ContentBlock` "Showcase Header Block" |
-| `/zones` `PageMain` | `Layout` `TwoColumnSidebar` → nested `Main`: `ContentBlock` "Layout Main Block"; nested `Sidebar`: `Faq` **List** (`list.Compact`, "Sidebar FAQs") |
-| `/zones` `PageAside` | `FaqCount` |
-| `/zones-landing` `LandingHero` | `ContentBlock` "Landing Hero Block"; `Image` (the test pattern, with caption) |
-| `/zones-landing` `PageMain` | `Faq` **List** (`list.default`, "Landing FAQs") |
-| `/zones-landing` `LandingCta` | `FaqCount` |
-| `/inherit` `Main` | `Faq` **Single** (`view.WithRelated` / `edit.WithRelated`, configured `general-account-page`, Topics General and Billing, owns `/inherit/{slug}`) → its `Related` drop zone: `FaqTopic` **List** with `TopicIds@inherit = { faqs, TopicIds }` (all the FAQ's topics); `FaqTopic` **Single** with `TopicId@inherit = { faqs, TopicIds }` (the first topic's FAQs; owns `/inherit/topics/{topic}`) |
-| `/articles-test` `Main` | `Article` **List** (the "Test Articles" list, newest first), which owns `/articles-test/{slug}` (`first-seeded-article`, `second-seeded-article`) |
-
-The seed `id` in each file is a **stable key, not a node id**. The ledger maps it to a CMS-generated
-`ContentNode.Id`, so Playwright keys off **slugs**, not seed guids. Cross-item references (e.g.
-`ConfiguredPage.FeaturedFaqId` → `general-reset-password`, and the `nested` page's `parentNodeId` →
-`page-test`) use `@seed:{guid}` tokens resolved through the ledger.
-
-`/inherit` is the widget inheritance example (see the CMS's `docs/widget-system.md` → Widget Context and
-Inherited Fields). Widgets dropped into the FAQ widget's `Related` drop zone show that FAQ's topics. The
-parent needs only the two views that contain the zone. The children are ordinary `FaqTopic` widgets whose
-topic pickers are bound to "FAQ › Topics". The children follow different FAQs depending on the URL:
-
-- On `/inherit` they follow the configured FAQ (General, Billing).
-- On `/inherit/billing-update-card` they follow the URL's FAQ (Billing, General). The FAQ is inferred
-  from the parent's view model, with no parent code.
-- On `/inherit/topics/billing` the Single child's own route wins for that child.
-
-A widget added to the zone in the editor starts out inheriting (List: all topics; Single: the first,
-with an Item choice).
-
-Seeding is **idempotent**. An admin edit to a seeded item survives reboots, and changing a fixture file
-re-applies it as a new version on the same node. To build the site by hand instead, disable seeding with
-`WEBWAYCMS_SKIP_CONTENTSEED=true` (or `ContentSeed:Enabled=false`) and visit a page once so its lazily
-created zones exist.
-
 ## Test widgets
 
 Three host-owned content-zone widgets exercise the widget system end to end. Each also renders a
@@ -253,7 +264,7 @@ stable, assertable empty state for a hand-built zone.
 | `FaqTopic` | routing (2 routes, Single only), `SupportsList` | `FAQ Test Routing` | **Single**: `topics/{topic}` + `topics/{topic}/page/{pageNumber:int}` (multi-route, literal segments, inline `int` constraint). `{topic}` is a `faqtopics` slug, else the `TopicId` picker, and the widget lists that topic's FAQs through the containment. Views `view.default`/`view.Table`. **List**: the topics in its `TopicIds` picker (`list.default`), no routes |
 
 Zones exercised: `Main` (page-scoped, `GenericPage`), the `Layout` widget's nested `Main` + `Sidebar`, the
-`Footer` and `Banner` layout zones (`_Layout.cshtml`, `_LayoutWide.cshtml`), the `ZoneShowcasePage` slots, and a widget-owned drop zone
+`Footer`, `Banner` and `ConsentBanner` layout zones, the `ZoneShowcasePage` slots, and a widget-owned drop zone
 (`Faq` `Related`).
 
 **Assertion surfaces:**
@@ -277,13 +288,13 @@ column edited through the `StarRating` form component. It is the public-side pro
 FAQ answers are rich text, sanitized on save. Every Faq view renders them with `@Html.Raw`, and the
 seeded `billing-refunds` answer is the probe that its `<script>` and `onclick` are gone.
 
-### Manual checks (admin host, fresh DB)
+### Manual checks (`http://admin.shop.localhost:45847`, fresh DB)
 
 1. `/_diag/extensibility`: 10/10.
 2. `/wadmin/widgets`: the three widgets in categories `FAQ Test` / `FAQ Test Routing`, in `Order`, with icons.
    Deactivating `FaqCount` removes it from the add-widget picker, and existing placements keep rendering.
 3. `/wadmin/faqs`: seven FAQs, six published plus the `draft-unpublished` draft.
-4. Pages → **FAQ Test** → **Edit zones** (`/wadmin/contentzones/page/{id}`):
+4. Pages → **Help** → **Edit zones** (`/wadmin/contentzones/page/{id}`):
    - Add **FaqCount**. Its modal shows no fields.
    - Add **FAQ** with the **List** toggle. The *Featured FAQ* picker fills from `/wadmin/faqs/api/list`.
    - Change each *List View* in turn. The render changes each time.
@@ -292,17 +303,17 @@ seeded `billing-refunds` answer is the probe that its `<script>` and `onclick` a
      either mode.
    - The cog dialog's *Display Mode* appears only for `FAQ` and `FaqTopic`, not for `FaqCount`.
 5. Publish the page. `/wadmin/routes` then shows the widget routes under the page route:
-   `/faq-test/{slug:regex(^[a-z0-9-]+$)}` (the **Single** `FAQ` only), `/faq-test/topics/{topic}` and
-   `/faq-test/topics/{topic}/page/{pageNumber:int}`.
-6. Check these public URLs:
-   - `/faq-test`, `/faq-test/<slug>`, `/faq-test/topics/general` and `/faq-test/topics/general/page/2` render.
-   - `/faq-test/topics/general/page/abc` and `/faq-test/Not_A_Slug` return 404.
-   - `/faq-test/nope` falls back to the configured FAQ (`data-source="config"`).
+   `/help/{slug:regex(^[a-z0-9-]+$)}` (the **Single** `FAQ` only), `/help/topics/{topic}` and
+   `/help/topics/{topic}/page/{pageNumber:int}`.
+6. Check these URLs on `http://shop.localhost:45847`:
+   - `/help`, `/help/<slug>`, `/help/topics/general` and `/help/topics/general/page/2` render.
+   - `/help/topics/general/page/abc` and `/help/Not_A_Slug` return 404.
+   - `/help/nope` falls back to the configured FAQ (`data-source="config"`).
 7. Remove the `FaqTopic` item and publish. Its two route rows go and the URLs return 404. Restore it from
    its history (or re-add it) and publish again, and they come back. Widget routes on a page change only
    at publish.
-8. Read context: the unpublished FAQ is absent from `/faq-test` but present in the page's draft preview
-   (`/_preview/{pageNodeId}`). Reopening `/faq-test` afterwards still shows only published FAQs, because
+8. Read context: the unpublished FAQ is absent from `/help` but present in the page's draft preview
+   (`/_preview/{pageNodeId}`). Reopening `/help` afterwards still shows only published FAQs, because
    drafts are read per request.
 
 ## Host form components
@@ -328,7 +339,7 @@ changes.
 
 ## Page controller types
 
-Three host-owned `[PageController]` page types exercise the editor-managed page pipeline:
+Three host-owned `[PageController]` page types, all used on Campaign, exercise the editor-managed page pipeline:
 
 page-type seeding → the page form's type and View Name pickers → `ConfigurationJson` round-trip →
 publish → `CMSRouteTransformer` dispatch → `CMS:PageData`/`CMS:PageConfig` → per-page view → page-scoped
@@ -339,9 +350,9 @@ registration is needed.
 
 | Page type | Views | Seeded page | What it covers |
 |---|---|---|---|
-| `PageTestHub` | `Index` | `page-test` | Index of the suite: `_PageDiagnostics`, a rich-text intro, a `HubNotice` zone |
-| `ZoneShowcasePage` | `Index`, `TwoColumn`, `Landing`, `Bare`, `OwnLayout` | `zones` (`TwoColumn`), `zones-landing` (`Landing`), `page-test/nested` (`Bare`), `layout-own` (`OwnLayout`) | Several views over one page type; page-scoped and nested zones; view-switch persistence; a zero-zone view; a view that sets its own layout |
-| `ConfiguredPage` | `Index` | `configured` | One config field per `EditorType` plus `HeadingIcon` on the host `IconPicker`, echoed as `data-cfg-*` attributes to prove the `ConfigurationJson` → `CMS:PageConfig` round-trip |
+| `PageTestHub` | `Index` | `lab` | Index of the suite: `_PageDiagnostics`, a rich-text intro, a `HubNotice` zone |
+| `ZoneShowcasePage` | `Index`, `TwoColumn`, `Landing`, `Bare`, `OwnLayout` | `launch-week` (`TwoColumn`), `sign-up` (`Landing`), `lab/nested` (`Bare`), `own-layout` (`OwnLayout`) | Several views over one page type; page-scoped and nested zones; view-switch persistence; a zero-zone view; a view that sets its own layout |
+| `ConfiguredPage` | `Index` | `lab/fields` | One config field per `EditorType` plus `HeadingIcon` on the host `IconPicker`, echoed as `data-cfg-*` attributes to prove the `ConfigurationJson` → `CMS:PageConfig` round-trip |
 
 `ZoneShowcasePage` slot names carry a `Page*` prefix (`PageHeader`, `PageMain`, `PageAside`, `PageFooter`)
 on purpose. The `Layout` widget renders *nested* zones named `Main`/`Sidebar`/`Header`/`Content`/`Footer`,
@@ -362,7 +373,7 @@ start on a fresh DB.
   `page-node-id`, `page-version`, `route-pattern`.
 - One `data-cfg-{property}` per `ConfiguredPage` config value (dates via `FormValueFormatter`).
 
-### Manual checks
+### Manual checks (`http://admin.campaign.localhost:45847`)
 
 1. `/wadmin/pagetypes`: the three types are listed under **Page Tests**, each with its `ConfigurationTypeName`.
 2. New page → **Zone Showcase Page**:
@@ -373,17 +384,17 @@ start on a fresh DB.
    - A saved view stays selected on re-open.
 3. Before publishing, Preview (`/_preview/{nodeId}`) renders the draft with no `CMSRoutes` row.
 4. After publishing, the slug renders, with `active-view` and `route-pattern` as saved.
-5. In the page zone editor for `zones`:
+5. In the page zone editor for `launch-week`:
    - All four page slots are editable; **Edit layout** opens the Default layout's editor (its `Footer`).
    - A `Layout` (`TwoColumnSidebar`) in `PageMain` adds distinct nested `Main`/`Sidebar` zones.
-6. View switch: change `zones` to `Landing` and republish.
+6. View switch: change `launch-week` to `Landing` and republish.
    - `PageMain` content stays, `LandingHero` is created, and `PageAside` content is dormant, not deleted.
    - Switching back brings `PageAside` back.
    - `Bare` renders with no zone markup.
-7. Config round-trip: fill every field on `configured`, save, re-open, publish, and compare the
+7. Config round-trip: fill every field on `lab/fields`, save, re-open, publish, and compare the
    `data-cfg-*` attributes. An empty numeric field leaves the rest intact, because numeric properties
    are `int?` on purpose.
-8. Anonymous visitors: `/zones`, `/zones-landing` and `/configured` render with no edit markup.
+8. Anonymous visitors: `/launch-week`, `/sign-up` and `/lab/fields` on `campaign.localhost` render with no edit markup.
 
 ## Known gaps exposed here
 
@@ -397,8 +408,9 @@ start on a fresh DB.
 
 `e2e/` is a [Playwright](https://playwright.dev) suite (`@playwright/test`, TypeScript, Chromium) that
 asserts exactly what the seeded fixtures render. Expected content strings are read from the seed files
-themselves (`e2e/support/seed.ts`). Expected orders and counts are literals in the specs. It targets the
-admin host only.
+themselves (`e2e/support/seed.ts`). Expected orders and counts are literals in the specs. The sites, their languages, themes and the
+hosts that serve them are records in `e2e/support/sites.ts`: the site matrix, the isolation tests and the phone tests cover
+a new site once it has one. `e2e/COVERAGE.md` says which spec tests which feature, and what isn't tested.
 
 ```bash
 ./scripts/StartIntegrationHost.sh          # from the CMS repo root; starts on a fresh DB
@@ -410,54 +422,29 @@ npm test                                   # or: npm run test:ui, npm run report
 
 Projects (`playwright.config.ts`):
 
-- `setup` (`tests/auth.setup.ts`) logs the seeded admin in once and saves the session to `e2e/.auth/`.
+- `setup` (`tests/auth.setup.ts`) logs the seeded admin in once per admin host name and saves the sessions to `e2e/.auth/`.
   The login is rate-limited, and the account locks after 5 failures.
-- `chromium` runs every read-only spec.
-- `writes` runs the `*.write.spec.ts` specs only after all read-only specs pass, because the read-only
-  ones assert the seeded state exactly.
-- `exclusive` runs the `*.exclusive.spec.ts` specs after the write specs: they make a tenant fail on purpose, which the
-  others assert never happens.
+- `chromium` runs every read-only spec, and `phone` the public pages at phone size (still in Chromium).
+- `writes` runs the `*.write.spec.ts` specs only after those pass, because the read-only ones assert the seeded state exactly.
+- `exclusive` runs the `*.exclusive.spec.ts` specs after the write specs, one at a time: they put the installation in a state the others
+  assert never happens (a failing tenant, another default site), and put it back.
+- `last` fails when an MCP tool the server offers was called by no test. It counts the calls of the whole run, so it says
+  something only after a full `npm test`.
+
+The admin pages load CKEditor from its CDN, so the suite needs the internet: without it, admin pages time out while loading.
+
+To run one spec on its own: `npx playwright test --no-deps --project=writes media.write`. If a slow machine times out, use
+fewer workers (`--workers=4`).
 
 The write specs either sweep what they create (titled `E2E …`) or put it back, so the suite can be
 re-run against the same stack. Specs that sweep by title run in parallel, so each uses its own prefix that no
-other spec's sweep matches (`E2E Rel …` for relations, `E2E Layout …` for layouts). The exception is test users, which are left in the database. They are
+other spec's sweep matches (`E2E Rel …` for relations, `E2E Zone …` for the zone editor). The exception is test users, which are left in the database. They are
 named `e2e-…` / `a-e2e-<reverse timestamp>-…` so each run's users stay on the first list page.
-
-| Spec | Covers |
-|---|---|
-| `faq-test.spec.ts` | `/faq-test`'s zone, in order: count, Accordion list, Single fallback, topic list |
-| `faq-routes.spec.ts` | The `Faq`/`FaqTopic` widget routes, constraints and 404s, and the list yielding on a widget route |
-| `zones.spec.ts` / `zones-landing.spec.ts` | `ZoneShowcasePage` on `TwoColumn` / `Landing`, nested Layout zones, the Image widget |
-| `page-test.spec.ts` | `PageTestHub` diagnostics and rich-text intro, and the nested `Bare` child page |
-| `configured.spec.ts` | `ConfiguredPage` `data-cfg-*` round-trip and the resolved `@seed:` reference |
-| `articles.spec.ts` | Article List widget on `/articles-test` and its `{slug}` route |
-| `widget-inheritance.read.spec.ts` | `/inherit` children following the configured FAQ, the URL's FAQ, and their own route |
-| `layout.spec.ts` | Host `_Layout`: brand, `RouteNavigation` navbar from the route table, the `Footer` layout zone |
-| `layouts.spec.ts` | Page layouts: a page in the Wide layout and its `Banner`, a view's own `Layout` winning, the site default, the rendering-only host, the Page Layouts list, the layout editor, layout preview, **Edit layout** links |
-| `code-test.spec.ts` | The `[CmsRoute]` code routes under `/code-test` |
-| `media.spec.ts` | `/media/{sha256}/{fileName}` serving and caching of the seeded image |
-| `security.spec.ts` | Default CSP and security headers, and the zone editor's edit markup |
-| `minimal-host.spec.ts` | The `minimal` host (`MINIMAL_URL`): the same pages as the rendering host, and no admin, account pages or MCP |
-| `tenants.write.spec.ts` | The second tenant: its content on the admin and rendering hosts and in its own database only, the refused `delete_site`, a rename and provisioning again |
-| `isolated-host.write.spec.ts` | The `isolated` host (`ISOLATED_URL`): the second tenant only, whatever the host name, no admin or account pages, and a publish, a setting and a new host name made on `web` seen within a poll |
-| `api-tokens.write.spec.ts` | A token limited to the second site on the account's API tokens page: refused on another site, its sites shown at `/wadmin/apitokens`, changed to every site, revoked |
-| `content-api.write.spec.ts` | The management API: the same work through REST and MCP, languages, limited users and tokens, zone rules, cookie writes, `If-Match`, the switch, the "via the API" notice |
-| `content-delivery.write.spec.ts` | The delivery API on `web`, `rendering` and `isolated`: what it never returns, publishes and permission rules, languages, CORS on cached answers, and pages against what the site renders |
-| `tenant-lifecycle.exclusive.spec.ts` | A tenant made over MCP with a wrong password: 503 on both hosts while every other site answers, then a new connection string creates its database and serves it at once; a second site of it served at once, and deleted with its content |
-| `sites.spec.ts` | Two sites in one database: each host name's Home, one URL on both sites, no content across them (public, MCP), an undeclared name, and the admin paths on `Public` / `Admin` names |
-| `mcp.spec.ts` | MCP smoke over streamable HTTP: the seed token accepted, a bad one refused, the tool surface |
-| `admin.spec.ts` | Admin lists for the seeded content and the `faq-test` draft preview (as the seeded admin) |
-| `relations.spec.ts` | Children panels (article list → articles, FAQ topic → FAQs) and the delete-confirm counts |
-| `relations.write.spec.ts` | Reference modal round trip, Explicit route via the routes modal, parent rename rewriting a live child's URL, Parent Page move and the move-under-own-child refusal, two-level subtree delete with its confirm count |
-| `widget-inheritance.write.spec.ts` | Editing the `Related` drop zone in place: a new widget starts inheriting, and a Single child picks a specific related topic |
-| `layouts.write.spec.ts` | A layout zone edit is a draft until the layout publishes (then live on both hosts), Discard changes and history, the delete refusals (site default, in use), a page's layout change waiting for its publish |
-| `account.write.spec.ts` | Register → confirm by email → log in, unconfirmed login refused, resend confirmation, forgot/reset password (via smtp4dev) |
-| `users.write.spec.ts` | `/wadmin/users` and `/wadmin/roles`: invite/accept, filters and paging, profile/email edits, roles and Admin-grant password re-entry, admin reset, lock/unlock, sign-out everywhere, soft delete/restore/purge, self safeguards, non-Admin refusal |
 
 | Variable | Default | Purpose |
 |---|---|---|
 | `BASE_URL` | `http://localhost:45847` | The stack under test |
-| `RENDERING_URL` / `MINIMAL_URL` / `ISOLATED_URL` | `http://localhost:45854` / `:45856` / `:45857` | The other hosts |
+| `RENDERING_URL` / `MINIMAL_URL` / `ISOLATED_URL` / `KERNEL_URL` | `http://localhost:45854` / `:45856` / `:45857` / `:45855` | The other hosts |
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` | the `docker-compose.yml` values | The seeded admin (`auth.setup.ts`, `users.write.spec.ts`, `mcp.spec.ts`) |
 | `MCP_APIKEY` | the compose seed token | Bearer token for `mcp.spec.ts` |
 | `SMTP4DEV_URL` | `http://localhost:45852` | The smtp4dev REST API the account and user specs read mail from |
