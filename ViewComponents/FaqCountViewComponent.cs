@@ -16,7 +16,7 @@ namespace WebWayCMS.TestHost.ViewComponents;
 /// </summary>
 [ContentZoneComponent(
     DisplayName = "FAQ Count",
-    Description = "Renders the number of published FAQs.",
+    Description = "Renders the number of published FAQs that are not hidden.",
     Category = "FAQ Test",
     IconClass = "fa-hashtag",
     Order = 20
@@ -33,6 +33,6 @@ public class FaqCountViewComponent : WidgetViewComponent
     public async Task<IViewComponentResult> InvokeAsync()
     {
         var faqs = await _store.GetAllAsync(HttpContext.RequestAborted);
-        return ModeView((WidgetConfiguration?)null, faqs.Count);
+        return ModeView((WidgetConfiguration?)null, faqs.WithoutHidden().Count());
     }
 }

@@ -78,6 +78,7 @@ public class FaqTopicViewComponent : WidgetViewComponent, IRoutableViewComponent
         var matched = topicDto == null
             ? new List<FaqDTO>()
             : (await _store.FindRelatedAsync(FaqModel.TopicRelation, topicDto.Version.Node.Id, ct))
+                .WithoutHidden()
                 .OrderBy(f => f.Version.Title, StringComparer.OrdinalIgnoreCase)
                 .ToList();
 

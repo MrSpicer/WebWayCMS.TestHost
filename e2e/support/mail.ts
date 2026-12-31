@@ -45,6 +45,12 @@ export async function waitForMails(to: string, subject: string, count = 1): Prom
  * under test whatever host name the CMS put in the absolute URL.
  */
 export async function linkFrom(mail: Mail): Promise<string> {
+  const url = await hrefFrom(mail);
+  return url.pathname + url.search;
+}
+
+/** The link in a message's HTML body, with the address the CMS gave it. */
+export async function hrefFrom(mail: Mail): Promise<URL> {
   const api = await request.newContext({ baseURL: MAIL_API });
   try {
     const response = await api.get(`/api/messages/${mail.id}/html`);
@@ -52,8 +58,7 @@ export async function linkFrom(mail: Mail): Promise<string> {
     const html = await response.text();
     const href = /href=['"]([^'"]+)['"]/.exec(html)?.[1];
     expect(href, `link in '${mail.subject}' email`).toBeTruthy();
-    const url = new URL(decodeEntities(href!));
-    return url.pathname + url.search;
+    return new URL(decodeEntities(href!));
   } finally {
     await api.dispose();
   }

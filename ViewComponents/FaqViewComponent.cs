@@ -65,7 +65,7 @@ public class FaqViewComponent : WidgetViewComponent, IRoutableViewComponent
 
         var ct = HttpContext.RequestAborted;
 
-        var faqs = SortFaqs(await _store.GetAllAsync(ct), config.SortOrder);
+        var faqs = SortFaqs((await _store.GetAllAsync(ct)).WithoutHidden().ToList(), config.SortOrder);
 
         var limited = faqs
             .Take(config.MaxItems is > 0 ? config.MaxItems.Value : int.MaxValue)

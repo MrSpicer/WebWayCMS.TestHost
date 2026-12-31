@@ -8,6 +8,7 @@ Spec names leave out `.spec.ts`.
 | Feature | Doc (`docs/architecture/`) | Specs |
 |---|---|---|
 | Page rendering, preview, drafts | page-routing 03, page-system | `matrix`, `page-editor`, `recycle-bin.write` |
+| The Hidden flag: menu, lists | page-system, 09 | `hidden.write` |
 | Code routes and route constraints | 03 | `lab-routes` |
 | Page head and SEO fields, robots.txt | page-system | `seo` |
 | Page layouts | page-system | `layouts`, `layouts.write` |
@@ -18,7 +19,7 @@ Spec names leave out `.spec.ts`.
 | Content types and admin screens | 05, 06, content-system | `admin`, `relations`, `relations.write` |
 | Dashboard | 09 | `dashboard` |
 | Database logging | 07 | `logs.write` |
-| Accounts, email, users, roles | 08 | `account.write`, `users.write` |
+| Accounts, email, users, roles | 08 | `account.write`, `users.write`, `admin-address.write` |
 | Two-factor sign-in, passkeys | 08 | `two-factor.write`, `passkeys.write` |
 | API tokens | 08, 12 | `api-tokens.write` |
 | Admin languages | 09 | `admin-languages`, `admin-languages.write` |
@@ -29,12 +30,12 @@ Spec names leave out `.spec.ts`.
 | Media upload and images | 16 | `media`, `media.write` |
 | Relations, delete cascade, recycle bin | 17 | `relations.write`, `recycle-bin.write`, `recycle-bin.exclusive` |
 | Output and data caching | 18 | `tenant-cache.exclusive`, `themes.exclusive` |
-| Sites, host names, site settings, tenants | 19 | `matrix`, `isolation.write`, `sites`, `site-access.write`, `tenants.write`, `tenant-lifecycle.exclusive` |
+| Sites, host names, site settings, tenants | 19 | `matrix`, `isolation.write`, `sites`, `site-access.write`, `admin-address.write`, `tenants.write`, `tenant-lifecycle.exclusive` |
 | Unknown host names, served tenants | 19 | `host-modes` |
 | Editing presence and change notices | 21 | `editing.write` |
 | Scheduled publishing | 22 | `scheduling.write` |
-| Languages, fallback, translated routes, segments | 23 | `languages`, `languages.write` |
-| Permissions and rules | 24 | `permissions.write`, `isolation.write` |
+| Languages, fallback, translated routes, segments | 23 | `languages`, `languages.write`, `widget-routes.write` |
+| Permissions and rules | 24 | `permissions.write`, `parent-rules.write`, `isolation.write` |
 | Review | 24 | `review.write` |
 | Themes | 25 | `themes`, `themes.exclusive`, `matrix` |
 | Cookie consent | 26 | `consent` |
